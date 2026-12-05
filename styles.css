@@ -644,8 +644,7 @@ strong { font-weight: 600; }
 
 /* Selectable phrases inside Alex's reply */
 .phrase {
-  padding: 0.05em 0.14em;
-  margin: 0 -0.14em;  /* highlight extends outward without adding space to the text */
+  padding: 0.05em 0.1em;  /* inside its own space, so it never overlaps neighboring words */
   border-bottom: 2px solid var(--border-strong);
   border-radius: 3px;
   background: var(--sand);
@@ -840,7 +839,7 @@ strong { font-weight: 600; }
   gap: var(--s4);
   padding: var(--s2) var(--s5) 0;
 }
-.talker, .book__label { display: flex; flex-direction: column; gap: 0.1rem; }
+.talker, .book__label { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; text-align: center; }
 /* Room for two lines of title, so authors and statuses line up */
 .talker__title { min-height: 2.5em; font-family: var(--display); font-size: 1rem; font-weight: 600; line-height: 1.25; }
 .talker__author { font-size: 0.875rem; color: var(--ink-2); }
@@ -882,8 +881,9 @@ strong { font-weight: 600; }
 .workspace__main.is-dimmed .details-anchor { z-index: 4; }
 .details-pop {
   position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0;
+  bottom: calc(100% + 1.25rem);
+  left: 50%;
+  transform: translateX(-50%);  /* centered over its button, clear of it */
   z-index: 4;
   width: min(23rem, 80vw);
   padding: var(--s2) var(--s3) var(--s3);
@@ -1197,9 +1197,9 @@ strong { font-weight: 600; }
   }
   .display__shelf > li { flex: 0 0 42%; scroll-snap-align: center; padding-top: 0.6rem; }
   .display__talkers { display: none; }
-  .book__label { position: static; width: auto; height: auto; margin: 0.75rem 0 0; overflow: visible; clip: auto; white-space: normal; text-align: left; }
+  .book__label { position: static; width: auto; height: auto; margin: 0.75rem 0 0; overflow: visible; clip: auto; white-space: normal; }
   .detail__card { padding: var(--s3) var(--s3) var(--s3); }
-  .details-pop { position: static; width: 100%; margin-top: var(--s1); box-shadow: none; }
+  .details-pop { position: static; transform: none; width: 100%; margin-top: var(--s1); box-shadow: none; }
   .details-anchor { width: 100%; }
   .details-pop__row { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .verdict__head { padding: var(--s3); }

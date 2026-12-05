@@ -446,7 +446,7 @@
       tabsViewed: ['ask'],
       picks: [],               // conversation option ids chosen, in order
       notes: [],               // listening phrases the learner placed correctly
-      tasksDone: [],           // listening tasks (option ids) closed with "Done taking notes"
+      tasksDone: [],           // listening tasks (option ids) the learner closed (all required notes captured)
       listenIntroSeen: false,  // the "Read Alex's response" intro has played for this attempt
       explored: [],            // distinct book ids whose description has been opened
       inspected: null,         // book id currently open on the display
@@ -905,6 +905,8 @@
 
   // Alex's reply plus the task while open, then the acknowledgement and coaching.
   // The first task of an attempt carries the full instruction; later ones a short reminder.
+  // The task's closing button: "Done taking notes" only on the last task (series),
+  // which completes the profile; earlier tasks move the conversation on.
   function listenHTML(entry) {
     const L = entry.listening;
     if (L.done) {
@@ -932,7 +934,7 @@
         ${pickerHTML(L)}
         ${feedback}
         <div class="listen__actions"${hide}>
-          <button type="button" class="btn btn--secondary" data-action="done-notes">${iconSpan('check')}Done taking notes</button>
+          <button type="button" class="btn btn--secondary" data-action="done-notes">${L.id === 'standalone' ? `${iconSpan('check')}Done taking notes` : `Continue the conversation${iconSpan('arrow-right')}`}</button>
         </div>
       </div>`;
   }
