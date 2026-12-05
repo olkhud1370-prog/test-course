@@ -283,7 +283,8 @@
   };
   // Pause after Alex's reply and the coaching appear, so the learner can read both
   // before the instruction and highlights arrive. Longer for the first task.
-  const LISTEN_INTRO_MS = { first: 2600, later: 1800 };
+  const LISTEN_INTRO_MS = { first: 4200, later: 3400 };
+  const LISTEN_SWAP_MS = 320; // feedback fades out before the instruction slides in
 
   // fit: strong | close | poor. match: [status, what this book offers]
   // description: approved jacket copy, split into paragraphs for scanning.
@@ -383,6 +384,8 @@
   ];
 
   // Model recommendation: concludes Alex's scenario after the strongest match.
+  // Alex's reaction to the strongest recommendation, closing the scenario
+  const ALEX_THANKS = 'Yes, please! Thanks, this looks great. I’ll give it a try this weekend.';
   const MODEL_QUOTE = '“Based on what you’ve told me, I think you might enjoy <cite>The Lantern House</cite>. It’s an atmospheric mystery with richly developed characters and very little violence. It’s also a standalone, so you’ll get a complete story. Would you like to take a look?”';
 
   const FIT_ICON = { strong: 'check-circle', close: 'info', poor: 'x-circle' };
@@ -863,11 +866,22 @@
 
   function finishListenIntro() {
     if (ui.listenStage !== 'read') return;
+    const task = $('[data-listen-task]');
+    // The feedback and read cue fade out first; then the instruction takes their place
+    if (task && !prefersReducedMotion() && !task.classList.contains('is-leaving')) {
+      task.classList.add('is-leaving');
+      introTimer = window.setTimeout(finishListenIntro, LISTEN_SWAP_MS);
+      return;
+    }
+    revealCapture(task);
+  }
+
+  function revealCapture(task) {
     ui.listenStage = null;
     state.listenIntroSeen = true;
     saveState();
-    const task = $('[data-listen-task]');
     if (!task) return;
+    task.classList.remove('is-leaving');
     task.classList.add('is-capturing', 'is-revealing');
     $$('.phrase[data-phrase]', task).forEach((el) => {
       el.setAttribute('role', 'button');
@@ -917,10 +931,10 @@
     return L.segments.map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live, order++))).join('');
   }
 
-  // Order: Alex's reply, then the coaching for the choice, then the task. The task
-  // panel starts with a short "read" cue; after a pause the heading and instruction
-  // replace it and the highlights sweep in. Once done, the panel becomes the
-  // acknowledgement line.
+  // Order: Alex's reply, then the coaching for the choice with a short "read" cue.
+  // After a pause the coaching fades out and the heading and instruction take its
+  // place while the highlights sweep in. Once done, only the reply (with the captured
+  // notes) and the acknowledgement line remain.
   // The first task of an attempt carries the full instruction; later ones a short reminder.
   // The closing button says "Done taking notes" only on the last task (series),
   // which completes the profile; earlier tasks move the conversation on.
@@ -928,7 +942,6 @@
     const L = entry.listening;
     if (L.done) {
       return `${msgHTML('alex', listenReplyHTML(L, false))}
-        ${coachHTML(entry)}
         <p class="listen__done" tabindex="-1" data-listen-done>${iconSpan('check-circle')}<span>${LISTEN_TEXT.done[L.path]}</span></p>`;
     }
     const live = ui.listenStage !== 'read';
@@ -937,18 +950,19 @@
     const feedback = fb
       ? `<p class="listen__feedback listen__feedback--${fb.tone}">${iconSpan(fb.tone === 'ok' ? 'check-circle' : 'info')}<span>${fb.text}</span></p>`
       : '';
+    const intro = live ? '' : `<div class="listen-task__intro">
+          ${coachHTML(entry)}
+          <p class="listen-task__read">${iconSpan('listen')}<span>${LISTEN_TEXT.readCue}</span></p>
+        </div>`;
     return `<div class="listen-task${live ? ' is-capturing' : ''}" data-listen-task>
         ${msgHTML('alex', listenReplyHTML(L, live))}
-        ${coachHTML(entry)}
+        ${intro}
         <div class="listen-task__panel">
-          <div class="listen-task__cue">
-            <p class="listen-task__read">${iconSpan('listen')}<span>${LISTEN_TEXT.readCue}</span></p>
-            <div class="listen-task__capture">
-              <h3 class="listen-task__title">${iconSpan('listen')}<span>${LISTEN_TEXT.heading}</span></h3>
-              <p class="instruction">${L.first
-                ? `<span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span>`
-                : LISTEN_TEXT.instructionShort}</p>
-            </div>
+          <div class="listen-task__capture">
+            <h3 class="listen-task__title">${iconSpan('listen')}<span>${LISTEN_TEXT.heading}</span></h3>
+            <p class="instruction">${L.first
+              ? `<span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span>`
+              : LISTEN_TEXT.instructionShort}</p>
           </div>
           ${pickerHTML(L)}
           ${feedback}
@@ -1235,7 +1249,7 @@
 
     const strong = book.fit === 'strong';
     const next = strong
-      ? `${modelHTML(book)}<p class="verdict__next verdict__next--done">${iconSpan('check-circle')}Continue when you’re ready.</p>`
+      ? `${modelHTML(book)}<div class="verdict__reply">${msgHTML('alex', ALEX_THANKS)}</div><p class="verdict__next verdict__next--done">${iconSpan('check-circle')}Continue when you’re ready.</p>`
       : `<div class="verdict__retry">
            <p class="verdict__next">Take another look at the display and choose a different book.</p>
            <button type="button" class="btn btn--secondary" data-action="back-to-shelf">${iconSpan('arrow-left')}Back to the display</button>

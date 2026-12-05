@@ -629,19 +629,18 @@ strong { font-weight: 600; }
 .listen-task { display: flex; flex-direction: column; gap: 0.9rem; }
 .listen-task > :not(.msg) { margin-left: 3.25rem; }
 
-/* Stage cues share one cell, so the paragraph below never moves */
-.listen-task__cue { display: grid; }
+/* Read stage: the coaching and a read cue. Capture stage: the coaching fades out
+   and the task panel (heading, instruction, picker, feedback, button) takes its place.
+   Alex's reply above never moves. */
+.listen-task__intro { display: flex; flex-direction: column; gap: 0.9rem; transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+.listen-task__intro .coach { margin-left: 0; }
+.listen-task.is-leaving .listen-task__intro { opacity: 0; transform: translateY(-4px); }
+.listen-task.is-capturing .listen-task__intro,
+.listen-task:not(.is-capturing) .listen-task__panel { display: none; }
 .listen-task__panel { display: flex; flex-direction: column; gap: 0.9rem; padding-top: 0.25rem; }
-.listen-task__read, .listen-task__capture {
-  grid-area: 1 / 1;
-  align-self: start;
-  transition: opacity 450ms var(--ease), visibility 450ms, transform 500ms var(--ease);
-}
 .listen-task__read { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--ink-2); }
 .listen-task__title { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.5rem; font-size: 1.25rem; color: var(--forest-deep); }
 .listen-task__read .icon, .listen-task__title .icon { width: 1.35rem; height: 1.35rem; color: var(--forest); }
-.listen-task:not(.is-capturing) .listen-task__capture { opacity: 0; visibility: hidden; transform: translateY(10px); }
-.listen-task.is-capturing .listen-task__read { opacity: 0; visibility: hidden; }
 [data-stage-hidden] { visibility: hidden; }
 
 /* Selectable phrases inside Alex's reply */
@@ -1004,6 +1003,8 @@ strong { font-weight: 600; }
 
 .verdict__retry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s4); }
 .verdict__next { font-weight: 600; }
+.verdict__reply { padding: 0 var(--s4) var(--s3); }
+.verdict__reply .msg { max-width: 100%; }
 .verdict__next--done { display: flex; align-items: center; gap: 0.5rem; padding: 0 var(--s4) var(--s3); color: var(--forest); }
 .verdict__next--done .icon { width: 1.3rem; height: 1.3rem; }
 
@@ -1093,6 +1094,13 @@ strong { font-weight: 600; }
   color: var(--ink-2);
 }
 .resource strong { display: block; font-size: 1rem; color: var(--ink); }
+.summary-close {
+  margin-top: var(--s4);
+  font-family: var(--display);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  color: var(--forest);
+}
 .resource__icon { width: 1.5rem; height: 1.5rem; margin-top: 0.1rem; color: var(--forest); }
 
 /* ---------- 9. Motion (only when allowed) ---------- */
@@ -1106,6 +1114,7 @@ strong { font-weight: 600; }
   .notes__value.is-new { animation: fade 400ms var(--ease) both; }
   .details-pop, .listen__feedback, .picker { animation: fade 200ms var(--ease) both; }
   /* Capture stage: highlights sweep in one after another */
+  .listen-task.is-revealing .listen-task__panel { animation: rise 450ms var(--ease) both; }
   .listen-task.is-revealing .phrase { animation: sweep 650ms var(--ease) calc(250ms + var(--i, 0) * 180ms) both; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1227,6 +1236,7 @@ strong { font-weight: 600; }
   .match-table { width: calc(100% - 2 * var(--s3)); margin: var(--s2) var(--s3) 0; font-size: 0.9375rem; }
   .verdict__retry { padding: var(--s3); }
   .verdict__next--done { padding: 0 var(--s3) var(--s3); }
+  .verdict__reply { padding: 0 var(--s3) var(--s3); }
   .model { grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin: var(--s3); padding: var(--s3); }
   .model__cover { width: 5.5rem; }
   .model__quote { font-size: 1.0625rem; }
