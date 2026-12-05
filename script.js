@@ -39,21 +39,14 @@
   ];
   const fieldLabel = (key) => PROFILE_FIELDS.find((f) => f.key === key).label;
 
-  // Notes recorded straight from a conversation choice.
-  const CHOICE_NOTES = {
-    genre: 'Enjoys mysteries',
-    avoid: 'Avoids graphic violence',
-    series: 'Wants a standalone novel',
-  };
-
   // Dialogue is shown in speech bubbles, so it carries no surrounding quotation marks.
   const OPENING_LINE = 'I’m looking for something to read this weekend, but I have no idea what I want.';
 
   // Each decision has exactly one option that moves the conversation on
   // (advances: true). Other options stay low stakes: Alex replies, the learner
   // gets coaching, and the option is removed so they can try again.
-  // records: profile categories captured immediately by this choice.
-  // listen: Alex's reply opens the active listening task.
+  // listen: Alex's reply (LISTEN_REPLIES) opens a listening task. Nothing reaches
+  // the reader profile automatically: the learner captures every note.
   // quality: 'strong' | 'reasonable' | 'early' (recommending before listening)
   const DECISIONS = [
     {
@@ -64,8 +57,8 @@
           quality: 'strong',
           advances: true,
           verdict: 'Strong opening question',
-          reply: 'Oh, good question. I read a mystery last month that I couldn’t put down. I was up way too late finishing it.',
-          records: ['genre'],
+          listen: true,
+          reply: null, // see LISTEN_REPLIES
           feedback: 'A strong opening. Asking about a book Alex enjoyed invites a conversation about past reading experiences and gives you a starting point for exploring preferences.',
         },
         {
@@ -74,7 +67,6 @@
           quality: 'early',
           verdict: 'Too soon to recommend',
           reply: 'Maybe? I think I saw it in the window. Isn’t it a big thriller? I’m not sure that’s really me.',
-          records: [],
           feedback: 'Knowing what’s popular is useful, but popularity alone doesn’t tell you whether a book is right for Alex. Find out a little more about Alex’s reading preferences before suggesting a title.',
         },
         {
@@ -83,7 +75,6 @@
           quality: 'reasonable',
           verdict: 'Reasonable starting point',
           reply: 'Fiction, I think. Something I can get lost in.',
-          records: [],
           feedback: 'A perfectly reasonable starting point. You’ve narrowed down the selection to fiction, but there are still many possibilities. A more open-ended question could help you discover several preferences at once.',
         },
       ],
@@ -97,8 +88,7 @@
           advances: true,
           listen: true,
           verdict: 'Strong follow-up',
-          reply: null, // built from LISTEN_REPLY, see section 7
-          records: [],
+          reply: null, // see LISTEN_REPLIES
           feedback: 'Asking what Alex enjoyed helps you understand more than just the preferred genre. You’ve discovered the kind of reading experience Alex is looking for and something to avoid.',
         },
         {
@@ -107,7 +97,6 @@
           quality: 'reasonable',
           verdict: 'Useful, but keep exploring',
           reply: 'Oh, I read a bit of everything. But I’ve been enjoying mysteries lately.',
-          records: [],
           feedback: 'Exploring other genres can be useful, but you’ve already established a promising starting point. Before broadening your search, find out what made Alex’s previous reading experience enjoyable.',
         },
         {
@@ -115,8 +104,8 @@
           text: 'We have a new crime thriller on our front table. Would you be interested in something like that?',
           quality: 'early',
           verdict: 'Too soon to recommend',
-          reply: 'Is that the one with the bloodstained cover? I’d rather skip anything graphic, honestly.',
-          records: ['avoid'],
+          listen: true,
+          reply: null, // see LISTEN_REPLIES
           feedback: 'You’ve learned something useful about what Alex wants to avoid. However, enjoying mysteries doesn’t necessarily mean Alex enjoys crime thrillers. Explore what Alex liked about the previous book before suggesting another title.',
         },
       ],
@@ -129,8 +118,8 @@
           quality: 'strong',
           advances: true,
           verdict: 'Strong follow-up',
-          reply: 'A standalone, please. I want a complete story I can finish this weekend.',
-          records: ['series'],
+          listen: true,
+          reply: null, // see LISTEN_REPLIES
           feedback: 'You’ve identified one more preference that could make or break your recommendation. A book might match Alex’s taste perfectly but still be a poor choice if it leaves the story unfinished.',
         },
         {
@@ -139,7 +128,6 @@
           quality: 'reasonable',
           verdict: 'Useful, but keep exploring',
           reply: 'I do like a good twist, but I think the characters and atmosphere are what really draw me in.',
-          records: [],
           feedback: 'You’ve reinforced what you already know about Alex’s taste. Rather than exploring the same preferences further, consider what you haven’t learned yet that could influence your recommendation.',
         },
         {
@@ -148,7 +136,6 @@
           quality: 'reasonable',
           verdict: 'Useful later',
           reply: 'Paperback is perfect. Easier to carry around.',
-          records: [],
           feedback: 'A practical question, and worth asking eventually. But it won’t help you choose the right story. Before you match, check for any remaining preferences.',
         },
       ],
@@ -157,10 +144,36 @@
 
   const COACH_ICON = { strong: 'check-circle', reasonable: 'info', early: 'alert' };
 
-  // Active listening: candidate phrases in Alex's answer to "What did you enjoy most?"
+  // Active listening: the selectable phrases in Alex's replies.
   // category: where the phrase belongs (null = incidental detail, no valid destination).
-  // coaching: for incidental details, feedback by the category the learner chose.
+  // coaching: for incidental details, feedback by the category the learner chose
+  // (default: any other category, or when no category is open).
   const PHRASES = {
+    // Decision 1A: genre
+    mystery: {
+      text: 'a mystery',
+      category: 'genre',
+      note: 'Enjoys mysteries',
+      correct: 'Yes. Alex enjoys mysteries.',
+    },
+    sister: {
+      text: 'borrowed it from my sister',
+      category: null,
+      coaching: { default: 'Where Alex got the book doesn’t tell you anything about their reading preferences.' },
+    },
+    train: {
+      text: 'finished it on the train to work',
+      category: null,
+      coaching: { default: 'Where Alex reads doesn’t tell you what kind of book they want.' },
+    },
+    // Decision 2C: Alex objects to a crime thriller
+    graphic: {
+      text: 'I’d rather skip anything graphic',
+      category: 'avoid',
+      note: 'Avoids graphic violence',
+      correct: 'Yes. This is something Alex wants to avoid.',
+    },
+    // Decision 2A: what Alex enjoyed (the main listening task)
     atmosphere: {
       text: 'the atmosphere',
       category: 'experience',
@@ -173,6 +186,7 @@
       coaching: {
         experience: 'When Alex picked up the book doesn’t tell us what kind of story Alex prefers.',
         avoid: 'This tells you when Alex picked up the book, not what they want to avoid.',
+        default: 'This tells you when Alex picked up the book, not what they’re looking for in their next read.',
       },
     },
     'two-days': {
@@ -181,6 +195,7 @@
       coaching: {
         experience: 'Finishing a book quickly suggests engagement, but doesn’t necessarily mean Alex prefers fast-paced stories.',
         avoid: 'How quickly Alex finished the book doesn’t indicate what they want to avoid in their next read.',
+        default: 'How quickly Alex finished the book doesn’t tell you what they’re looking for in their next read.',
       },
     },
     characters: {
@@ -195,25 +210,62 @@
       note: 'Avoids graphic violence',
       correct: 'Yes. This is something Alex wants to avoid.',
     },
+    // Decision 3A: series preference
+    'one-book': {
+      text: 'A standalone, please',
+      category: 'series',
+      note: 'Wants a standalone novel',
+      correct: 'Yes. Alex wants a standalone novel.',
+    },
+    weekend: {
+      text: 'going away for a long weekend',
+      category: null,
+      coaching: { default: 'Alex’s weekend plans don’t tell you what kind of book they want.' },
+    },
+    beach: {
+      text: 'usually read on the beach',
+      category: null,
+      coaching: { default: 'Where Alex likes to read doesn’t tell you what kind of book they want.' },
+    },
   };
 
-  // Feedback when a relevant phrase goes to the wrong category: [phrase category][chosen category]
+  // Feedback when a relevant phrase goes to the wrong category: [phrase category][chosen category].
+  // Other combinations use wrongCategoryText() below.
   const WRONG_CATEGORY = {
     experience: { avoid: 'This describes what Alex enjoys about a story, rather than what Alex wants to avoid.' },
     avoid: { experience: 'This describes something Alex wants to avoid, rather than what Alex enjoys about a story.' },
   };
+  const CATEGORY_DESCRIBES = {
+    genre: 'the kind of book Alex likes',
+    experience: 'what Alex enjoys about a story',
+    avoid: 'something Alex wants to avoid',
+    series: 'whether Alex wants a standalone or a series',
+  };
+  const CATEGORY_RATHER = { ...CATEGORY_DESCRIBES, avoid: 'what Alex wants to avoid' };
+  const wrongCategoryText = (from, to) => (WRONG_CATEGORY[from] || {})[to]
+    || `This describes ${CATEGORY_DESCRIBES[from]}, rather than ${CATEGORY_RATHER[to]}.`;
 
-  // Alex's reply as one natural paragraph. Objects mark the selectable phrases.
+  // Alex's replies as natural paragraphs. Objects mark the selectable phrases.
   const REPLY_START = [
     'Oh, definitely ', { id: 'atmosphere' }, '. It was set in this little harbor town where everyone seemed to know everyone else’s business. I actually picked it up ',
     { id: 'vacation' }, ' and ended up ', { id: 'two-days' }, '. I really liked ', { id: 'characters' },
     '. They felt like real people, you know? And there was enough mystery to keep me interested without getting too gruesome',
   ];
-  const LISTEN_REPLY = {
-    standard: [...REPLY_START, '. ', { id: 'violence' }, '.'],
-    // Used when Decision 2C already uncovered the deal-breaker
-    alternate: [...REPLY_START, ', which, like I said, is important to me.'],
+  const LISTEN_REPLIES = {
+    recent: ['Oh, good question. I read ', { id: 'mystery' }, ' last month that I couldn’t put down. I ', { id: 'sister' }, ', and I ', { id: 'train' }, '.'],
+    'front-table': ['Is that the one with the bloodstained cover? ', { id: 'graphic' }, ', honestly.'],
+    'what-enjoyed': {
+      standard: [...REPLY_START, '. ', { id: 'violence' }, '.'],
+      // Used when the learner already captured the deal-breaker after Decision 2C
+      alternate: [...REPLY_START, ', which, like I said, is important to me.'],
+    },
+    standalone: [{ id: 'one-book' }, '. I’m ', { id: 'weekend' }, ', and I ', { id: 'beach' }, '.'],
   };
+  const replyFor = (optionId, path) => {
+    const reply = LISTEN_REPLIES[optionId];
+    return Array.isArray(reply) ? reply : reply[path];
+  };
+  const LISTEN_TASK_IDS = Object.keys(LISTEN_REPLIES);
 
   const LISTEN_TEXT = {
     readCue: 'Read Alex’s response.',
@@ -221,6 +273,8 @@
     instruction: 'Select a highlighted phrase, then select its category in Alex’s reader profile. Leave unrelated details unselected.',
     // Narrow screens: the category picker appears directly below the reply
     instructionInline: 'Select a highlighted phrase, then select its category below. Leave unrelated details unselected.',
+    // Every task after the first in an attempt
+    instructionShort: 'Capture what Alex just told you. Leave unrelated details unselected.',
     notYet: 'There’s still useful information in Alex’s response. Take another look before continuing.',
     done: {
       standard: 'You’ve captured what matters.',
@@ -380,10 +434,10 @@
 
   /* ---------- 3. Learner state ---------- */
 
-  // v2: adds listening notes and book exploration. Sessions saved by the
-  // earlier version (v1) are ignored rather than migrated, so no listening
-  // work is ever invented from an old choice.
-  const STORAGE_KEY = 'linden-next-great-read:v2';
+  // v3: a listening task follows every strong question (and Alex's objection in 2C).
+  // Sessions saved by earlier versions are ignored rather than migrated, so no
+  // listening work is ever invented from an old choice.
+  const STORAGE_KEY = 'linden-next-great-read:v3';
 
   function freshState() {
     return {
@@ -392,7 +446,7 @@
       tabsViewed: ['ask'],
       picks: [],               // conversation option ids chosen, in order
       notes: [],               // listening phrases the learner placed correctly
-      listenDone: false,       // learner selected "Done taking notes" with the required notes captured
+      tasksDone: [],           // listening tasks (option ids) closed with "Done taking notes"
       listenIntroSeen: false,  // the "Read Alex's response" intro has played for this attempt
       explored: [],            // distinct book ids whose description has been opened
       inspected: null,         // book id currently open on the display
@@ -404,7 +458,10 @@
 
   function loadState() {
     try {
-      try { sessionStorage.removeItem('linden-next-great-read:v1'); } catch (e) { /* ignore */ }
+      try {
+        sessionStorage.removeItem('linden-next-great-read:v1');
+        sessionStorage.removeItem('linden-next-great-read:v2');
+      } catch (e) { /* ignore */ }
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
       if (!saved || typeof saved !== 'object') return freshState();
       const s = Object.assign(freshState(), saved);
@@ -414,7 +471,7 @@
       s.tabsViewed = Array.isArray(s.tabsViewed) ? uniq(s.tabsViewed, TABS) : ['ask'];
       s.picks = Array.isArray(s.picks) ? s.picks.filter((x) => typeof x === 'string') : [];
       s.notes = Array.isArray(s.notes) ? uniq(s.notes, Object.keys(PHRASES)) : [];
-      s.listenDone = s.listenDone === true;
+      s.tasksDone = Array.isArray(s.tasksDone) ? uniq(s.tasksDone, LISTEN_TASK_IDS) : [];
       s.listenIntroSeen = s.listenIntroSeen === true;
       s.explored = Array.isArray(s.explored) ? uniq(s.explored, bookIds) : [];
       if (!bookIds.includes(s.inspected)) s.inspected = null;
@@ -610,73 +667,71 @@
 
   // Replays the learner's picks and notes to work out where the conversation
   // stands. Choosing a dialogue option and capturing information are kept
-  // separate: Decision 2A opens the listening task, and only the learner's own
-  // placements (state.notes) fill those profile categories. The path for the
-  // task depends on whether the deal-breaker was already known when 2A was chosen.
+  // separate: options marked listen open a listening task, and only the
+  // learner's own placements (state.notes) fill the reader profile. Nothing can
+  // follow an unfinished task. The main task (2A) has an alternate reply when the
+  // deal-breaker was already captured after 2C.
   function deriveConversation() {
-    const recorded = new Set();      // categories recorded straight from choices
     const used = DECISIONS.map(() => new Set());
     const entries = [];
+    const captured = [];   // phrases captured in the tasks reached so far, in order
     let step = 0;
-    let listening = null;
+    let listening = null;  // the open task, if any
 
     for (const id of state.picks) {
-      if (listening && !listening.done) break; // nothing can follow an unfinished task
+      if (listening) break;
       const decision = DECISIONS[step];
       if (!decision) break;
       const option = decision.options.find((o) => o.id === id);
       if (!option || used[step].has(id)) break;
       used[step].add(id);
 
-      const entry = { option, step, newly: option.records.filter((k) => !recorded.has(k)) };
-      entry.newly.forEach((k) => recorded.add(k));
-
+      const entry = { option, step };
       if (option.listen) {
-        const path = recorded.has('avoid') ? 'alternate' : 'standard';
-        const phraseIds = LISTEN_REPLY[path].filter((s) => typeof s === 'object').map((s) => s.id);
+        const knowsAvoid = captured.some((p) => PHRASES[p].category === 'avoid');
+        const path = option.id === 'what-enjoyed' && knowsAvoid ? 'alternate' : 'standard';
+        const segments = replyFor(option.id, path);
+        const phraseIds = segments.filter((seg) => typeof seg === 'object').map((seg) => seg.id);
         const required = phraseIds.filter((p) => PHRASES[p].category);
-        const captured = state.notes.filter((p) => required.includes(p));
-        listening = {
+        const got = state.notes.filter((p) => required.includes(p));
+        const L = {
+          id: option.id,
           path,
+          segments,
           phraseIds,
           required,
-          captured,
-          complete: required.every((p) => captured.includes(p)),
+          captured: got,
+          complete: required.every((p) => got.includes(p)),
+          first: !entries.some((e) => e.listening), // the first task of this attempt
         };
-        listening.done = listening.complete && state.listenDone;
-        entry.listening = listening;
+        L.done = L.complete && state.tasksDone.includes(option.id);
+        captured.push(...got);
+        entry.listening = L;
+        if (!L.done) listening = L;
       }
       entries.push(entry);
-      if (option.advances && (!option.listen || listening.done)) step += 1;
+      if (option.advances && (!option.listen || entry.listening.done)) step += 1;
     }
 
     return {
-      recorded,
       used,
       entries,
       step,
+      captured,
       listening,
-      listeningActive: !!listening && !listening.done,
+      listeningActive: !!listening,
       complete: step >= DECISIONS.length,
     };
   }
 
-  // Builds the four profile categories from recorded choices and listening notes.
+  // Builds the four profile categories from the learner's captured notes.
   function profileFrom(convo) {
-    const captured = convo.listening ? convo.listening.captured : [];
-    const notesFor = {
-      genre: convo.recorded.has('genre') ? [{ id: 'genre', text: CHOICE_NOTES.genre }] : [],
-      experience: ['atmosphere', 'characters'].filter((p) => captured.includes(p)).map((p) => ({ id: p, text: PHRASES[p].note })),
-      avoid: convo.recorded.has('avoid')
-        ? [{ id: 'avoid', text: CHOICE_NOTES.avoid }]
-        : captured.includes('violence') ? [{ id: 'violence', text: PHRASES.violence.note }] : [],
-      series: convo.recorded.has('series') ? [{ id: 'series', text: CHOICE_NOTES.series }] : [],
-    };
-    return PROFILE_FIELDS.map((f) => ({
-      ...f,
-      notes: notesFor[f.key],
-      complete: notesFor[f.key].length >= f.need,
-    }));
+    return PROFILE_FIELDS.map((f) => {
+      const notes = Object.keys(PHRASES)
+        .filter((p) => PHRASES[p].category === f.key && convo.captured.includes(p))
+        .map((p) => ({ id: p, text: PHRASES[p].note }));
+      return { ...f, notes, complete: notes.length >= f.need };
+    });
   }
 
   function msgHTML(speaker, text) {
@@ -691,14 +746,7 @@
   }
 
   function coachHTML(entry) {
-    const { option, newly } = entry;
-    const added = newly.length
-      ? `<div class="coach__added">
-          ${iconSpan('note')}
-          <p><span class="coach__added-label">Added to Alex’s reader profile</span>
-          ${newly.map((k) => `<span class="coach__note"><span class="coach__note-cat">${fieldLabel(k)}:</span> ${CHOICE_NOTES[k]}</span>`).join(' ')}</p>
-        </div>`
-      : '';
+    const { option } = entry;
     return `<div class="coach coach--${option.quality}">
         <div class="coach__main">
           ${iconSpan(COACH_ICON[option.quality])}
@@ -707,7 +755,6 @@
             <p>${option.feedback}</p>
           </div>
         </div>
-        ${added}
       </div>`;
   }
 
@@ -747,8 +794,7 @@
     // During the task on narrow screens, the profile sits below the task as a reference
     $('[data-screen="conversation"] .workspace').classList.toggle('is-listening', convo.listeningActive);
 
-    const newest = newestIndex >= 0 ? convo.entries[newestIndex] : null;
-    const highlight = (newest ? newest.newly : []).concat(ui.newNotes);
+    const highlight = ui.newNotes;
     renderProfiles(convo, { highlight, interactive: convo.listeningActive && ui.listenStage !== 'read' ? convo.listening : null });
     ui.newNotes = [];
     updateGate();
@@ -789,7 +835,7 @@
     window.clearTimeout(introTimer);
     state.picks = [];
     state.notes = [];
-    state.listenDone = false;
+    state.tasksDone = [];
     state.listenIntroSeen = false;
     state.recommended = null;
     state.inspected = null;
@@ -800,7 +846,7 @@
     if (first) first.focus();
   }
 
-  /* ---------- 7. Active listening task (inside Decision 2) ---------- */
+  /* ---------- 7. Active listening tasks ---------- */
 
   // Stage 1 ("read"): Alex's reply appears as plain text under "Read Alex's response."
   // Stage 2 ("capture"): after a short pause the heading and instruction replace the
@@ -831,13 +877,11 @@
     announce(`${LISTEN_TEXT.heading}. ${isNarrow() ? LISTEN_TEXT.instructionInline : LISTEN_TEXT.instruction}`);
   }
 
-  // Categories that can receive a phrase right now: unfinished and applicable.
+  // Categories that can receive a phrase during a task: every incomplete one,
+  // so the learner decides where each detail belongs.
   function openCategories(L) {
     if (!L || L.done) return [];
-    const open = [];
-    if (!(L.captured.includes('atmosphere') && L.captured.includes('characters'))) open.push('experience');
-    if (L.path === 'standard' && !L.captured.includes('violence')) open.push('avoid');
-    return open;
+    return profileFrom(deriveConversation()).filter((c) => !c.complete).map((c) => c.key);
   }
 
   function phraseHTML(id, L, live) {
@@ -856,10 +900,11 @@
   }
 
   function listenReplyHTML(L, live) {
-    return LISTEN_REPLY[L.path].map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live))).join('');
+    return L.segments.map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live))).join('');
   }
 
-  // Decision 2A: Alex's reply plus the task while open, then the acknowledgement and coaching.
+  // Alex's reply plus the task while open, then the acknowledgement and coaching.
+  // The first task of an attempt carries the full instruction; later ones a short reminder.
   function listenHTML(entry) {
     const L = entry.listening;
     if (L.done) {
@@ -878,7 +923,9 @@
           <p class="listen-task__read">${LISTEN_TEXT.readCue}</p>
           <div class="listen-task__capture">
             <h3 class="listen-task__title">${LISTEN_TEXT.heading}</h3>
-            <p class="instruction"><span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span></p>
+            <p class="instruction">${L.first
+              ? `<span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span>`
+              : LISTEN_TEXT.instructionShort}</p>
           </div>
         </div>
         ${msgHTML('alex', listenReplyHTML(L, live))}
@@ -914,7 +961,7 @@
 
   // Feedback for an incidental detail, by the category the learner chose
   function incidentalCoaching(phrase, category) {
-    return phrase.coaching[category] || phrase.coaching.experience;
+    return phrase.coaching[category] || phrase.coaching.default;
   }
 
   function selectPhrase(id) {
@@ -926,7 +973,7 @@
     // Nothing left to place into (only possible for an incidental detail)
     if (!open.length) {
       ui.selectedPhrase = null;
-      setListenFeedback('retry', PHRASES[id].coaching ? incidentalCoaching(PHRASES[id], 'experience') : LISTEN_TEXT.notYet);
+      setListenFeedback('retry', PHRASES[id].coaching ? incidentalCoaching(PHRASES[id], null) : LISTEN_TEXT.notYet);
       renderConversation();
       focusPhrase(id);
       return;
@@ -969,7 +1016,7 @@
     }
 
     const text = phrase.category
-      ? (WRONG_CATEGORY[phrase.category] || {})[category] || LISTEN_TEXT.notYet
+      ? wrongCategoryText(phrase.category, category)
       : incidentalCoaching(phrase, category);
     setListenFeedback('retry', text);
     renderConversation();
@@ -993,7 +1040,7 @@
       if (btn) btn.focus();
       return;
     }
-    state.listenDone = true;
+    state.tasksDone = Array.from(new Set([...state.tasksDone, L.id]));
     ui.selectedPhrase = null;
     ui.listenFeedback = null;
     saveState();

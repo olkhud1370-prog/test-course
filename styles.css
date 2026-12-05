@@ -560,28 +560,6 @@ strong { font-weight: 600; }
 .coach--strong .coach__verdict { color: var(--forest); }
 .coach--early .coach__verdict { color: var(--burgundy); }
 
-/* What this choice added to the reader profile */
-.coach__added {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: start;
-  margin-top: 0.75rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid rgba(48, 43, 38, 0.14);
-  font-size: var(--fs-small);
-}
-.coach__added > .icon { width: 1.4rem; height: 1.4rem; color: var(--forest); }
-.coach__added-label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
-.coach__note {
-  display: inline-block;
-  margin-top: 0.3rem;
-  padding: 0.1rem 0.55rem;
-  background: var(--paper);
-  border: 1px solid var(--sage);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  color: var(--forest-deep);
-}
-.coach__note-cat { font-weight: 500; color: var(--ink-2); }
-
 .dialogue__close {
   display: flex; align-items: center; gap: 0.6rem;
   padding: var(--s2) 0 0;
