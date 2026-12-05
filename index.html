@@ -47,10 +47,11 @@
           <div class="welcome__copy">
             <p>At The Linden Bookshop, we don’t just sell books. We help readers discover stories they’ll love.</p>
             <p>A great recommendation starts with a conversation, not a bestseller list.</p>
+            <p class="welcome__expect">In this short course, you’ll practice asking thoughtful questions, identifying what matters to a reader, and choosing a book that fits their preferences.</p>
           </div>
           <div class="welcome__actions">
             <button type="button" class="btn btn--primary btn--lg" data-action="next">Let’s begin <span class="icon" data-icon="arrow-right"></span></button>
-            <span class="welcome__meta"><span class="icon" data-icon="clock"></span>About 4 minutes</span>
+            <span class="welcome__meta"><span class="icon" data-icon="clock"></span>About 6 minutes</span>
           </div>
         </div>
 
@@ -71,10 +72,10 @@
             <p class="eyebrow"><span class="eyebrow__num">02</span>The framework</p>
             <h2 class="screen-title" id="framework-title" tabindex="-1" data-focus-target>The art of recommending</h2>
           </div>
-          <p class="screen-head__deck">Select each step to explore it.</p>
         </header>
 
         <div class="framework">
+          <p class="instruction">Select each step to explore the framework.</p>
           <div class="tabs" role="tablist" aria-label="Three steps to a great recommendation">
             <button type="button" class="tab" role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="true" data-tab="ask">
               <span class="tab__icon icon" data-icon="chat"></span>
@@ -83,7 +84,7 @@
               <span class="tab__status" data-tab-status></span>
             </button>
             <button type="button" class="tab" role="tab" id="tab-listen" aria-controls="panel-listen" aria-selected="false" tabindex="-1" data-tab="listen">
-              <span class="tab__icon icon" data-icon="ear"></span>
+              <span class="tab__icon icon" data-icon="listen"></span>
               <span class="tab__num">02</span>
               <span class="tab__name">Listen</span>
               <span class="tab__status" data-tab-status></span>
@@ -157,7 +158,7 @@
             <p class="eyebrow"><span class="eyebrow__num">03</span>Practice</p>
             <h2 class="screen-title" id="conversation-title" tabindex="-1" data-focus-target>Behind the counter</h2>
           </div>
-          <p class="screen-head__deck">Choose how to respond to Alex. Alex’s reader profile fills in as you learn more.</p>
+          <p class="screen-head__deck">Alex’s reader profile fills in as you learn more.</p>
         </header>
 
         <div class="workspace">
@@ -174,6 +175,7 @@
 
             <fieldset class="respond" data-choices>
               <legend class="respond__legend"><span class="icon" data-icon="chat"></span><span data-choices-legend>How do you respond?</span></legend>
+              <p class="instruction">Select how you would respond to Alex.</p>
               <div class="respond__list" data-choices-list></div>
             </fieldset>
 
@@ -196,11 +198,14 @@
             <p class="eyebrow"><span class="eyebrow__num">04</span>Apply</p>
             <h2 class="screen-title" id="recommendation-title" tabindex="-1" data-focus-target>Your recommendation</h2>
           </div>
-          <p class="screen-head__deck">Select a book to take a closer look, then recommend the one that best fits Alex.</p>
         </header>
 
         <div class="workspace">
           <div class="workspace__main">
+            <div class="task">
+              <p class="instruction">Explore all four books, then recommend the one that best fits Alex’s preferences.</p>
+              <p class="task__progress" data-explored></p>
+            </div>
             <div class="display">
               <ul class="display__shelf" data-shelf aria-label="Books to consider"></ul>
               <div class="display__ledge" aria-hidden="true"></div>
@@ -237,7 +242,7 @@
             </li>
             <li class="principle">
               <span class="principle__num">02</span>
-              <span class="principle__icon icon" data-icon="ear"></span>
+              <span class="principle__icon icon" data-icon="listen"></span>
               <span class="principle__text"><strong>Listen.</strong> Identify what matters to the reader.</span>
             </li>
             <li class="principle">
@@ -257,9 +262,20 @@
               <img class="avatar" src="assets/alex-portrait.jpg" alt="" width="119" height="120">
               A thoughtful recommendation for Alex
             </figcaption>
-            <blockquote class="model__quote">“Based on what you’ve told me, I think you’d enjoy <cite>The Lantern House</cite>. It’s an atmospheric mystery that focuses on its characters rather than graphic crime, and it’s a complete story in one book.”</blockquote>
+            <blockquote class="model__quote">“Based on what you’ve told me, I think you might enjoy <cite>The Lantern House</cite>. It’s an atmospheric mystery with richly developed characters and very little violence. It’s also a standalone, so you’ll get a complete story. Would you like to take a look?”</blockquote>
           </div>
         </figure>
+
+        <section class="next-steps" aria-labelledby="next-steps-title">
+          <h3 class="next-steps__title" id="next-steps-title">Next steps</h3>
+          <div class="next-steps__body">
+            <p>Keep the conversation guide handy and practice your recommendation skills with your manager or an experienced bookseller.</p>
+            <ul class="next-steps__resources" aria-label="Companion resources">
+              <li>Bookseller’s Conversation Guide</li>
+              <li>Guided Practice &amp; Coaching Guide</li>
+            </ul>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -275,6 +291,8 @@
       </div>
     </div>
   </nav>
+
+  <p class="visually-hidden" aria-live="polite" data-announcer></p>
 
   <script src="script.js"></script>
 </body>
