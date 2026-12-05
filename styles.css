@@ -631,23 +631,30 @@ strong { font-weight: 600; }
 
 /* Stage cues share one cell, so the paragraph below never moves */
 .listen-task__cue { display: grid; }
+.listen-task__panel { display: flex; flex-direction: column; gap: 0.9rem; padding-top: 0.25rem; }
 .listen-task__read, .listen-task__capture {
   grid-area: 1 / 1;
-  align-self: end;
-  transition: opacity 450ms var(--ease), visibility 450ms;
+  align-self: start;
+  transition: opacity 450ms var(--ease), visibility 450ms, transform 500ms var(--ease);
 }
-.listen-task__read { font-weight: 600; color: var(--forest-deep); }
-.listen-task__title { margin-bottom: 0.4rem; font-size: 1.25rem; color: var(--forest-deep); }
-.listen-task:not(.is-capturing) .listen-task__capture { opacity: 0; visibility: hidden; }
+.listen-task__read { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--ink-2); }
+.listen-task__title { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.5rem; font-size: 1.25rem; color: var(--forest-deep); }
+.listen-task__read .icon, .listen-task__title .icon { width: 1.35rem; height: 1.35rem; color: var(--forest); }
+.listen-task:not(.is-capturing) .listen-task__capture { opacity: 0; visibility: hidden; transform: translateY(10px); }
 .listen-task.is-capturing .listen-task__read { opacity: 0; visibility: hidden; }
 [data-stage-hidden] { visibility: hidden; }
 
 /* Selectable phrases inside Alex's reply */
 .phrase {
-  padding: 0.05em 0.1em;  /* inside its own space, so it never overlaps neighboring words */
+  /* Horizontal padding is offset by negative margins so the text keeps its natural
+     spacing (no gaps while the reply is read); extra line height in the bubble keeps
+     highlights on neighboring lines apart. */
+  padding: 0.05em 0.12em;
+  margin: 0 -0.12em;
   border-bottom: 2px solid var(--border-strong);
   border-radius: 3px;
-  background: var(--sand);
+  /* A gradient (not a flat color) so the highlight can sweep in like a marker */
+  background: linear-gradient(var(--sand), var(--sand)) 0 0 / 100% 100% no-repeat;
   color: var(--ink);
   cursor: pointer;
   -webkit-box-decoration-break: clone;
@@ -655,7 +662,9 @@ strong { font-weight: 600; }
   transition: background-color 600ms var(--ease), border-color 600ms var(--ease), color var(--t-fast) var(--ease);
 }
 /* Reading stage: plain, unhighlighted text in the same position */
-.listen-task:not(.is-capturing) .phrase { background: transparent; border-bottom-color: transparent; cursor: text; }
+.listen-task:not(.is-capturing) .phrase { background-size: 0% 100%; border-bottom-color: transparent; cursor: text; }
+/* Extra leading in replies with highlights, so highlights on neighboring lines never touch */
+.msg__bubble:has(.phrase) { line-height: 1.9; }
 .phrase[role="button"]:hover { background: #E8DCC4; border-bottom-color: var(--forest); }
 .phrase.is-selected, .phrase.is-selected:hover { background: var(--forest); color: var(--white); border-bottom-color: var(--forest-deep); }
 .phrase.is-captured { background: var(--sage-pale); color: var(--forest-deep); border-bottom: 2px solid var(--forest); cursor: default; }
@@ -879,6 +888,13 @@ strong { font-weight: 600; }
    The shelf and description dim behind it; the reader profile does not. */
 .details-anchor { position: relative; }
 .workspace__main.is-dimmed .details-anchor { z-index: 4; }
+/* Wide screens: the layer is centered over the blurred column, like a dialog;
+   its button stays clear of the blur */
+@media (min-width: 961px) {
+  .details-anchor, .workspace__main.is-dimmed .details-anchor { position: static; z-index: auto; }
+  .workspace__main.is-dimmed .details-anchor > .btn { position: relative; z-index: 4; }
+  .workspace__main .details-pop { top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 5; }
+}
 .details-pop {
   position: absolute;
   bottom: calc(100% + 1.25rem);
@@ -1089,6 +1105,8 @@ strong { font-weight: 600; }
   .verdict { animation: rise 300ms var(--ease) both; }
   .notes__value.is-new { animation: fade 400ms var(--ease) both; }
   .details-pop, .listen__feedback, .picker { animation: fade 200ms var(--ease) both; }
+  /* Capture stage: highlights sweep in one after another */
+  .listen-task.is-revealing .phrase { animation: sweep 650ms var(--ease) calc(250ms + var(--i, 0) * 180ms) both; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1099,6 +1117,7 @@ strong { font-weight: 600; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sweep { from { background-size: 0% 100%; border-bottom-color: transparent; } to { background-size: 100% 100%; } }
 
 /* ---------- 10. Responsive ---------- */
 @media (max-width: 1100px) {

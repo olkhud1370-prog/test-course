@@ -281,7 +281,9 @@
       alternate: 'You’ve captured what matters. You identified the reading experience Alex enjoys, and Alex confirmed the deal-breaker you’d already noted.',
     },
   };
-  const LISTEN_INTRO_MS = 1200; // brief pause before phrases become selectable
+  // Pause after Alex's reply and the coaching appear, so the learner can read both
+  // before the instruction and highlights arrive. Longer for the first task.
+  const LISTEN_INTRO_MS = { first: 2600, later: 1800 };
 
   // fit: strong | close | poor. match: [status, what this book offers]
   // description: approved jacket copy, split into paragraphs for scanning.
@@ -820,7 +822,8 @@
     ui.listenFeedback = null;
     const convo = deriveConversation();
     // First arrival at the listening task: play the short "read first" intro once per attempt
-    if (convo.listeningActive && !state.listenIntroSeen) startListenIntro();
+    // A new task: feedback and reply first, then the capture stage after a pause
+    if (convo.listeningActive && convo.listening.captured.length === 0) startListenIntro(convo.listening.first);
     renderConversation({ newestIndex: convo.entries.length - 1 });
     const newest = $('[data-newest]');
     if (newest) {
@@ -852,10 +855,10 @@
   // Stage 2 ("capture"): after a short pause the heading and instruction replace the
   // cue and the phrases become selectable. The switch happens in place (no re-render)
   // so the highlights can fade in and the paragraph never moves.
-  function startListenIntro() {
+  function startListenIntro(first) {
     ui.listenStage = 'read';
     window.clearTimeout(introTimer);
-    introTimer = window.setTimeout(finishListenIntro, LISTEN_INTRO_MS);
+    introTimer = window.setTimeout(finishListenIntro, first ? LISTEN_INTRO_MS.first : LISTEN_INTRO_MS.later);
   }
 
   function finishListenIntro() {
@@ -865,7 +868,7 @@
     saveState();
     const task = $('[data-listen-task]');
     if (!task) return;
-    task.classList.add('is-capturing');
+    task.classList.add('is-capturing', 'is-revealing');
     $$('.phrase[data-phrase]', task).forEach((el) => {
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
@@ -874,7 +877,16 @@
     $$('[data-stage-hidden]', task).forEach((el) => el.removeAttribute('data-stage-hidden'));
     const convo = deriveConversation();
     renderProfiles(convo, { interactive: convo.listening });
-    announce(`${LISTEN_TEXT.heading}. ${isNarrow() ? LISTEN_TEXT.instructionInline : LISTEN_TEXT.instruction}`);
+    const L = convo.listening;
+    const instruction = !L || !L.first ? LISTEN_TEXT.instructionShort
+      : isNarrow() ? LISTEN_TEXT.instructionInline : LISTEN_TEXT.instruction;
+    announce(`${LISTEN_TEXT.heading}. ${instruction}`);
+    // Bring the instruction into view if it arrived below the fold
+    const panel = $('.listen-task__panel', task);
+    const box = panel.getBoundingClientRect();
+    if (box.bottom > window.innerHeight - 90) {
+      panel.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   }
 
   // Categories that can receive a phrase during a task: every incomplete one,
@@ -884,7 +896,7 @@
     return profileFrom(deriveConversation()).filter((c) => !c.complete).map((c) => c.key);
   }
 
-  function phraseHTML(id, L, live) {
+  function phraseHTML(id, L, live, order = 0) {
     const p = PHRASES[id];
     if (L.captured.includes(id)) {
       // Keep the check mark on the same line as the phrase's last word
@@ -896,23 +908,28 @@
     // An inline element (not <button>) so a long phrase wraps with the sentence.
     // It carries button semantics and keyboard support once the task is live; see onKeydown.
     const attrs = live ? ` role="button" tabindex="0" aria-pressed="${selected}"` : '';
-    return `<span class="phrase${selected ? ' is-selected' : ''}" data-action="phrase" data-phrase="${id}"${attrs}>${p.text}</span>`;
+    // --i staggers the highlighter sweep when the capture stage begins
+    return `<span class="phrase${selected ? ' is-selected' : ''}" style="--i:${order}" data-action="phrase" data-phrase="${id}"${attrs}>${p.text}</span>`;
   }
 
   function listenReplyHTML(L, live) {
-    return L.segments.map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live))).join('');
+    let order = 0;
+    return L.segments.map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live, order++))).join('');
   }
 
-  // Alex's reply plus the task while open, then the acknowledgement and coaching.
+  // Order: Alex's reply, then the coaching for the choice, then the task. The task
+  // panel starts with a short "read" cue; after a pause the heading and instruction
+  // replace it and the highlights sweep in. Once done, the panel becomes the
+  // acknowledgement line.
   // The first task of an attempt carries the full instruction; later ones a short reminder.
-  // The task's closing button: "Done taking notes" only on the last task (series),
+  // The closing button says "Done taking notes" only on the last task (series),
   // which completes the profile; earlier tasks move the conversation on.
   function listenHTML(entry) {
     const L = entry.listening;
     if (L.done) {
       return `${msgHTML('alex', listenReplyHTML(L, false))}
-        <p class="listen__done" tabindex="-1" data-listen-done>${iconSpan('check-circle')}<span>${LISTEN_TEXT.done[L.path]}</span></p>
-        ${coachHTML(entry)}`;
+        ${coachHTML(entry)}
+        <p class="listen__done" tabindex="-1" data-listen-done>${iconSpan('check-circle')}<span>${LISTEN_TEXT.done[L.path]}</span></p>`;
     }
     const live = ui.listenStage !== 'read';
     const hide = live ? '' : ' data-stage-hidden';
@@ -921,20 +938,23 @@
       ? `<p class="listen__feedback listen__feedback--${fb.tone}">${iconSpan(fb.tone === 'ok' ? 'check-circle' : 'info')}<span>${fb.text}</span></p>`
       : '';
     return `<div class="listen-task${live ? ' is-capturing' : ''}" data-listen-task>
-        <div class="listen-task__cue">
-          <p class="listen-task__read">${LISTEN_TEXT.readCue}</p>
-          <div class="listen-task__capture">
-            <h3 class="listen-task__title">${LISTEN_TEXT.heading}</h3>
-            <p class="instruction">${L.first
-              ? `<span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span>`
-              : LISTEN_TEXT.instructionShort}</p>
-          </div>
-        </div>
         ${msgHTML('alex', listenReplyHTML(L, live))}
-        ${pickerHTML(L)}
-        ${feedback}
-        <div class="listen__actions"${hide}>
-          <button type="button" class="btn btn--secondary" data-action="done-notes">${L.id === 'standalone' ? `${iconSpan('check')}Done taking notes` : `Continue the conversation${iconSpan('arrow-right')}`}</button>
+        ${coachHTML(entry)}
+        <div class="listen-task__panel">
+          <div class="listen-task__cue">
+            <p class="listen-task__read">${iconSpan('listen')}<span>${LISTEN_TEXT.readCue}</span></p>
+            <div class="listen-task__capture">
+              <h3 class="listen-task__title">${iconSpan('listen')}<span>${LISTEN_TEXT.heading}</span></h3>
+              <p class="instruction">${L.first
+                ? `<span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span>`
+                : LISTEN_TEXT.instructionShort}</p>
+            </div>
+          </div>
+          ${pickerHTML(L)}
+          ${feedback}
+          <div class="listen__actions"${hide}>
+            <button type="button" class="btn btn--secondary" data-action="done-notes">${L.id === 'standalone' ? `${iconSpan('check')}Done taking notes` : `Continue the conversation${iconSpan('arrow-right')}`}</button>
+          </div>
         </div>
       </div>`;
   }
