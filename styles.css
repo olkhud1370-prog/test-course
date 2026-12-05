@@ -1094,6 +1094,11 @@ strong { font-weight: 600; }
   color: var(--ink-2);
 }
 .resource strong { display: block; font-size: 1rem; color: var(--ink); }
+.resources > li { display: grid; }
+.resource--link { text-decoration: none; transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+.resource--link:hover, .resource--link:focus-visible { border-color: var(--forest); background: var(--white); }
+.resource__open { display: block; margin-top: 0.35rem; font-weight: 600; color: var(--forest); }
+.resource--link:hover .resource__open { text-decoration: underline; text-underline-offset: 0.2em; }
 .summary-close {
   margin-top: var(--s4);
   font-family: var(--display);
