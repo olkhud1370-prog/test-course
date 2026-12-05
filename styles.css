@@ -491,6 +491,8 @@ strong { font-weight: 600; }
 }
 .workspace__main { position: relative; min-width: 0; }
 .workspace__side { position: sticky; top: var(--s3); }
+/* Listening task (wide screens): the profile is leveled with the task by script.js */
+.workspace.is-listening .workspace__side { position: static; }
 
 /* Scene: a shallow panorama of the shop */
 .scene { margin-bottom: var(--s2); }
@@ -918,8 +920,17 @@ strong { font-weight: 600; }
   position: absolute;
   inset: -0.5rem;
   z-index: 3;
-  background: rgba(48, 43, 38, 0.2);
+  background: rgba(48, 43, 38, 0.3);
   border-radius: var(--radius);
+}
+/* Blur the content itself (more reliable than a backdrop blur, which leaves text sharp
+   in some browsers) so the shelf and description cannot be read behind the layer */
+.workspace__main.is-dimmed .task,
+.workspace__main.is-dimmed .display,
+.workspace__main.is-dimmed .detail__card > :not(.detail__actions),
+.workspace__main.is-dimmed .detail__actions > :not(.details-anchor),
+.workspace__main.is-dimmed .verdict {
+  filter: blur(8px);
 }
 .details-pop__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: 0.25rem; }
 .details-pop__title { font-family: var(--sans); font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }

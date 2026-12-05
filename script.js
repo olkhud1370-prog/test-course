@@ -752,6 +752,19 @@
     renderProfiles(convo, { highlight, interactive: convo.listeningActive && ui.listenStage !== 'read' ? convo.listening : null });
     ui.newNotes = [];
     updateGate();
+    alignListeningProfile();
+  }
+
+  // Wide screens: during the listening task, line the reader profile up with the
+  // task so the categories sit level with Alex's reply. Cleared otherwise.
+  function alignListeningProfile() {
+    const main = $('[data-screen="conversation"] .workspace__main');
+    const side = $('[data-screen="conversation"] .workspace__side');
+    const task = $('[data-listen-task]');
+    side.style.marginTop = '';
+    if (!task || isNarrow() || state.screen !== 2) return;
+    const offset = task.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    if (offset > 0) side.style.marginTop = `${Math.round(offset)}px`;
   }
 
   function pickOption(id) {
@@ -1325,7 +1338,10 @@
     // Dimming behind Book details applies only on wide screens
     window.matchMedia('(max-width: 960px)').addEventListener('change', () => {
       if (state.screen === 3) renderDetail();
+      alignListeningProfile();
     });
+    window.addEventListener('resize', alignListeningProfile);
+    if (document.fonts) document.fonts.ready.then(alignListeningProfile);
 
     // Guard against a saved screen whose prerequisites are no longer met
     if (state.screen >= 3 && !isGateOpen('conversation')) state.screen = 2;
