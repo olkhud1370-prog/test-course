@@ -1,16 +1,16 @@
 /* ==========================================================================
-   Find Their Next Great Read · The Linden Bookshop
+   Find their next great read · The Linden Bookshop
    Vanilla JavaScript. No build step, no dependencies.
 
    1. Content data (screens, profile, conversation, listening task, books)
    2. Icons and images
    3. Learner state (sessionStorage)
    4. Navigation, progress, and the course nav bar
-   5. Screen 2: framework tabs
-   6. Screen 3: branching conversation
+   5. Step 2: framework tabs
+   6. Step 3: branching conversation
    7. Active listening task (inside Decision 2)
    8. Alex's reader profile
-   9. Screen 4: the book display, book details, and feedback
+   9. Step 4: the book display, book details, feedback, and model
    10. Event wiring and start-up
    ========================================================================== */
 (function () {
@@ -22,7 +22,7 @@
   const SCREENS = [
     { id: 'welcome', title: 'Welcome', nav: null },
     { id: 'framework', title: 'The art of recommending', nav: { label: 'Continue', gate: 'framework', hint: 'Explore all three steps to continue.' } },
-    { id: 'conversation', title: 'Behind the counter', nav: { label: 'Find a book for Alex', gate: 'conversation', hint: 'Complete all four categories of Alex’s reader profile to continue.' } },
+    { id: 'conversation', title: 'Behind the counter', nav: { label: 'Find a book for Alex', gate: 'conversation', hint: 'Complete all four profile categories to continue.' } },
     { id: 'recommendation', title: 'Your recommendation', nav: { label: 'Continue', gate: 'recommendation', hint: 'Recommend the strongest match for Alex to continue.' } },
     { id: 'summary', title: 'Take it to the floor', nav: { label: 'Start again', action: 'restart', icon: 'restart' } },
   ];
@@ -37,6 +37,7 @@
     { key: 'avoid', label: 'Deal-breakers', need: 1, want: 'No graphic violence' },
     { key: 'series', label: 'Series preference', need: 1, want: 'A standalone novel' },
   ];
+  const fieldLabel = (key) => PROFILE_FIELDS.find((f) => f.key === key).label;
 
   // Notes recorded straight from a conversation choice.
   const CHOICE_NOTES = {
@@ -45,7 +46,8 @@
     series: 'Wants a standalone novel',
   };
 
-  const OPENING_LINE = '“I’m looking for something to read this weekend, but I have no idea what I want.”';
+  // Dialogue is shown in speech bubbles, so it carries no surrounding quotation marks.
+  const OPENING_LINE = 'I’m looking for something to read this weekend, but I have no idea what I want.';
 
   // Each decision has exactly one option that moves the conversation on
   // (advances: true). Other options stay low stakes: Alex replies, the learner
@@ -58,29 +60,29 @@
       options: [
         {
           id: 'recent',
-          text: '“What’s a book you’ve really enjoyed recently?”',
+          text: 'What’s a book you’ve really enjoyed recently?',
           quality: 'strong',
           advances: true,
           verdict: 'Strong opening question',
-          reply: '“Oh, good question. I read a mystery last month that I couldn’t put down. I was up way too late finishing it.”',
+          reply: 'Oh, good question. I read a mystery last month that I couldn’t put down. I was up way too late finishing it.',
           records: ['genre'],
           feedback: 'A strong opening. Asking about a book Alex enjoyed invites a conversation about past reading experiences and gives you a starting point for exploring preferences.',
         },
         {
           id: 'bestseller',
-          text: '“Have you seen the new thriller on our bestseller table? It’s been really popular.”',
+          text: 'Have you seen the new thriller on our bestseller table? It’s been really popular.',
           quality: 'early',
           verdict: 'Too soon to recommend',
-          reply: '“Maybe? I think I saw it in the window. Isn’t it a big thriller? I’m not sure that’s really me.”',
+          reply: 'Maybe? I think I saw it in the window. Isn’t it a big thriller? I’m not sure that’s really me.',
           records: [],
           feedback: 'Knowing what’s popular is useful, but popularity alone doesn’t tell you whether a book is right for Alex. Find out a little more about Alex’s reading preferences before suggesting a title.',
         },
         {
           id: 'fiction',
-          text: '“Are you in the mood for fiction or nonfiction?”',
+          text: 'Are you in the mood for fiction or nonfiction?',
           quality: 'reasonable',
           verdict: 'Reasonable starting point',
-          reply: '“Fiction, I think. Something I can get lost in.”',
+          reply: 'Fiction, I think. Something I can get lost in.',
           records: [],
           feedback: 'A perfectly reasonable starting point. You’ve narrowed down the selection to fiction, but there are still many possibilities. A more open-ended question could help you discover several preferences at once.',
         },
@@ -90,7 +92,7 @@
       options: [
         {
           id: 'what-enjoyed',
-          text: '“A mystery! What did you enjoy most about it?”',
+          text: 'A mystery! What did you enjoy most about it?',
           quality: 'strong',
           advances: true,
           listen: true,
@@ -101,19 +103,19 @@
         },
         {
           id: 'thrillers',
-          text: '“Do you usually read mysteries, or do you enjoy other genres too?”',
+          text: 'Do you usually read mysteries, or do you enjoy other genres too?',
           quality: 'reasonable',
           verdict: 'Useful, but keep exploring',
-          reply: '“Oh, I read a bit of everything. But I’ve been enjoying mysteries lately.”',
+          reply: 'Oh, I read a bit of everything. But I’ve been enjoying mysteries lately.',
           records: [],
           feedback: 'Exploring other genres can be useful, but you’ve already established a promising starting point. Before broadening your search, find out what made Alex’s previous reading experience enjoyable.',
         },
         {
           id: 'front-table',
-          text: '“We have a new crime thriller on our front table. Would you be interested in something like that?”',
+          text: 'We have a new crime thriller on our front table. Would you be interested in something like that?',
           quality: 'early',
           verdict: 'Too soon to recommend',
-          reply: '“Is that the one with the bloodstained cover? I’d rather skip anything graphic, honestly.”',
+          reply: 'Is that the one with the bloodstained cover? I’d rather skip anything graphic, honestly.',
           records: ['avoid'],
           feedback: 'You’ve learned something useful about what Alex wants to avoid. However, enjoying mysteries doesn’t necessarily mean Alex enjoys crime thrillers. Explore what Alex liked about the previous book before suggesting another title.',
         },
@@ -123,29 +125,29 @@
       options: [
         {
           id: 'standalone',
-          text: '“Are you hoping for a standalone, or would you like to start a series?”',
+          text: 'Are you hoping for a standalone, or would you like to start a series?',
           quality: 'strong',
           advances: true,
           verdict: 'Strong follow-up',
-          reply: '“A standalone, please. I want a complete story I can finish this weekend.”',
+          reply: 'A standalone, please. I want a complete story I can finish this weekend.',
           records: ['series'],
           feedback: 'You’ve identified one more preference that could make or break your recommendation. A book might match Alex’s taste perfectly but still be a poor choice if it leaves the story unfinished.',
         },
         {
           id: 'avoid',
-          text: '“Is there anything else you particularly enjoy in a mystery?”',
+          text: 'Is there anything else you particularly enjoy in a mystery?',
           quality: 'reasonable',
           verdict: 'Useful, but keep exploring',
-          reply: '“I do like a good twist, but I think the characters and atmosphere are what really draw me in.”',
+          reply: 'I do like a good twist, but I think the characters and atmosphere are what really draw me in.',
           records: [],
           feedback: 'You’ve reinforced what you already know about Alex’s taste. Rather than exploring the same preferences further, consider what you haven’t learned yet that could influence your recommendation.',
         },
         {
           id: 'paperback',
-          text: '“Would you prefer a hardcover or a paperback?”',
+          text: 'Would you prefer a hardcover or a paperback?',
           quality: 'reasonable',
           verdict: 'Useful later',
-          reply: '“Paperback is perfect. Easier to carry around.”',
+          reply: 'Paperback is perfect. Easier to carry around.',
           records: [],
           feedback: 'A practical question, and worth asking eventually. But it won’t help you choose the right story. Before you match, check for any remaining preferences.',
         },
@@ -157,6 +159,7 @@
 
   // Active listening: candidate phrases in Alex's answer to "What did you enjoy most?"
   // category: where the phrase belongs (null = incidental detail, no valid destination).
+  // coaching: for incidental details, feedback by the category the learner chose.
   const PHRASES = {
     atmosphere: {
       text: 'the atmosphere',
@@ -167,12 +170,18 @@
     vacation: {
       text: 'on vacation last summer',
       category: null,
-      coaching: 'When Alex picked up the book doesn’t tell us what kind of story Alex prefers.',
+      coaching: {
+        experience: 'When Alex picked up the book doesn’t tell us what kind of story Alex prefers.',
+        avoid: 'This tells you when Alex picked up the book, not what they want to avoid.',
+      },
     },
     'two-days': {
       text: 'finishing it in two days',
       category: null,
-      coaching: 'Finishing a book quickly suggests engagement, but doesn’t necessarily mean Alex prefers fast-paced stories.',
+      coaching: {
+        experience: 'Finishing a book quickly suggests engagement, but doesn’t necessarily mean Alex prefers fast-paced stories.',
+        avoid: 'How quickly Alex finished the book doesn’t indicate what they want to avoid in their next read.',
+      },
     },
     characters: {
       text: 'how much you got to know the characters',
@@ -196,26 +205,32 @@
 
   // Alex's reply as one natural paragraph. Objects mark the selectable phrases.
   const REPLY_START = [
-    '“Oh, definitely ', { id: 'atmosphere' }, '. It was set in this little harbor town where everyone seemed to know everyone else’s business. I actually picked it up ',
+    'Oh, definitely ', { id: 'atmosphere' }, '. It was set in this little harbor town where everyone seemed to know everyone else’s business. I actually picked it up ',
     { id: 'vacation' }, ' and ended up ', { id: 'two-days' }, '. I really liked ', { id: 'characters' },
     '. They felt like real people, you know? And there was enough mystery to keep me interested without getting too gruesome',
   ];
   const LISTEN_REPLY = {
-    standard: [...REPLY_START, '. ', { id: 'violence' }, '.”'],
+    standard: [...REPLY_START, '. ', { id: 'violence' }, '.'],
     // Used when Decision 2C already uncovered the deal-breaker
-    alternate: [...REPLY_START, ', which, like I said, is important to me.”'],
+    alternate: [...REPLY_START, ', which, like I said, is important to me.'],
   };
 
   const LISTEN_TEXT = {
-    instruction: 'Select a highlighted phrase, then select the corresponding category in Alex’s reader profile. Leave unrelated details unselected.',
+    readCue: 'Read Alex’s response.',
+    heading: 'Capture Alex’s preferences',
+    instruction: 'Select a highlighted phrase, then select its category in Alex’s reader profile. Leave unrelated details unselected.',
+    // Narrow screens: the category picker appears directly below the reply
+    instructionInline: 'Select a highlighted phrase, then select its category below. Leave unrelated details unselected.',
     notYet: 'There’s still useful information in Alex’s response. Take another look before continuing.',
     done: {
       standard: 'You’ve captured what matters.',
       alternate: 'You’ve captured what matters. You identified the reading experience Alex enjoys, and Alex confirmed the deal-breaker you’d already noted.',
     },
   };
+  const LISTEN_INTRO_MS = 1200; // brief pause before phrases become selectable
 
   // fit: strong | close | poor. match: [status, what this book offers]
+  // description: approved jacket copy, split into paragraphs for scanning.
   // details: the optional Book details layer (factual, never evaluative).
   const BOOKS = [
     {
@@ -224,7 +239,10 @@
       author: 'Maren Ellery',
       cover: 'assets/lantern-house.jpg',
       size: [222, 301],
-      description: 'When a resident of a quiet coastal town disappears, a retired librarian finds herself drawn into a mystery that reaches deep into the community’s past. Against a backdrop of sea mist and shuttered cottages, the story unfolds through old friendships, complicated loyalties and long-kept secrets. With little on-page violence, this intimate mystery builds toward a satisfying conclusion in a single volume.',
+      description: [
+        'When a resident of a quiet coastal town disappears, a retired librarian finds herself drawn into a mystery that reaches deep into the community’s past. Against a backdrop of sea mist and shuttered cottages, the story unfolds through old friendships, complicated loyalties and long-kept secrets.',
+        'With little on-page violence, this intimate mystery builds toward a satisfying conclusion in a single volume.',
+      ],
       details: { genre: 'Mystery', experience: 'Atmospheric, character-driven', content: 'Minimal violence', series: 'Standalone' },
       fit: 'strong',
       verdict: 'The strongest match',
@@ -242,7 +260,10 @@
       author: 'J. R. Kessler',
       cover: 'assets/last-witness.jpg',
       size: [210, 301],
-      description: 'A detective has forty-eight hours to find the only surviving witness before a ruthless killer strikes again. As the body count rises, each new discovery sends the investigation hurtling in an unexpected direction. Packed with relentless action, shocking twists and graphic depictions of violent crime, this thriller barely gives its readers time to catch their breath.',
+      description: [
+        'A detective has forty-eight hours to find the only surviving witness before a ruthless killer strikes again. As the body count rises, each new discovery sends the investigation hurtling in an unexpected direction.',
+        'Packed with relentless action, shocking twists and graphic depictions of violent crime, this thriller barely gives its readers time to catch their breath.',
+      ],
       details: { genre: 'Crime thriller', experience: 'Fast-paced, action-focused', content: 'Graphic violence', series: 'Not specified' },
       fit: 'poor',
       verdict: 'Not a good fit',
@@ -260,7 +281,10 @@
       author: 'Isolde Varga',
       cover: 'assets/hollow-crown.jpg',
       size: [213, 301],
-      description: 'When an ancient crown resurfaces in a kingdom divided by rival houses, an unlikely heir must journey across enchanted forests and forgotten cities to uncover its power. Rich in mythology, magic and political intrigue, this sweeping adventure opens a five-volume fantasy saga.',
+      description: [
+        'When an ancient crown resurfaces in a kingdom divided by rival houses, an unlikely heir must journey across enchanted forests and forgotten cities to uncover its power.',
+        'Rich in mythology, magic and political intrigue, this sweeping adventure opens a five-volume fantasy saga.',
+      ],
       details: { genre: 'Fantasy adventure', experience: 'Richly detailed world-building', content: 'Not specified', series: 'Book one of five' },
       fit: 'poor',
       verdict: 'Not a good fit',
@@ -278,7 +302,10 @@
       author: 'Clara Penhallow',
       cover: 'assets/secrets-ashwood.jpg',
       size: [212, 301],
-      description: 'Returning to her childhood village, a woman becomes entangled in the disappearance of a former friend. Beneath Ashwood’s quiet streets and familiar faces lies a web of strained relationships and buried secrets. The tension comes from the people and their past rather than violent encounters. This opening novel in an ongoing series leaves its central mystery unresolved, with answers still to come.',
+      description: [
+        'Returning to her childhood village, a woman becomes entangled in the disappearance of a former friend. Beneath Ashwood’s quiet streets and familiar faces lies a web of strained relationships and buried secrets.',
+        'The tension comes from the people and their past rather than violent encounters. This opening novel in an ongoing series leaves its central mystery unresolved, with answers still to come.',
+      ],
       details: { genre: 'Mystery', experience: 'Atmospheric, character-driven', content: 'Minimal violence', series: 'Ongoing series; central mystery unresolved' },
       fit: 'close',
       verdict: 'Close, but not quite',
@@ -299,9 +326,12 @@
     { key: 'series', label: 'Series status' },
   ];
 
-  const FIT_ICON = { strong: 'check-circle', close: 'info', poor: 'alert' };
-  const MATCH_ICON = { yes: 'check', no: 'x', partial: 'half', unknown: 'minus' };
-  const MATCH_LABEL = { yes: 'Matches', no: 'Does not match', partial: 'Partial match', unknown: 'Unknown' };
+  // Model recommendation: concludes Alex's scenario after the strongest match.
+  const MODEL_QUOTE = '“Based on what you’ve told me, I think you might enjoy <cite>The Lantern House</cite>. It’s an atmospheric mystery with richly developed characters and very little violence. It’s also a standalone, so you’ll get a complete story. Would you like to take a look?”';
+
+  const FIT_ICON = { strong: 'check-circle', close: 'info', poor: 'x-circle' };
+  const MATCH_ICON = { yes: 'check-circle', partial: 'info', no: 'x-circle', unknown: 'minus-circle' };
+  const MATCH_LABEL = { yes: 'Match', partial: 'Partial match', no: 'Mismatch', unknown: 'Not specified' };
 
   /* ---------- 2. Icons and images ---------- */
 
@@ -311,23 +341,26 @@
     'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     chat: '<path d="M20.5 11.5a8 8 0 0 1-11.8 7l-4.2 1.3 1.3-3.9a8 8 0 1 1 14.7-4.4z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" stroke-width="2.4"/>',
-    // Listen: a speech bubble holding lines of what was said
-    listen: '<path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5v-8A2.5 2.5 0 0 1 6.5 4z"/><path d="M8 8.75h8M8 12.25h5"/>',
-    book: '<path d="M3 5.5c3-1 6-1 9 1.5v13c-3-2.5-6-2.5-9-1.5z"/><path d="M21 5.5c-3-1-6-1-9 1.5v13c3-2.5 6-2.5 9-1.5z"/>',
+    // Framework icons, also used on the summary
+    ask: '<path d="M20.5 11.5a8 8 0 0 1-11.8 7l-4.2 1.3 1.3-3.9a8 8 0 1 1 14.7-4.4z"/><path d="M10.4 9.4a2.2 2.2 0 1 1 3.2 2c-.75.4-1.1.9-1.1 1.7v.3"/><path d="M12.5 16h.01" stroke-width="2.4"/>',
+    listen: '<path d="M4 3.5h8.5A1.5 1.5 0 0 1 14 5v14a1.5 1.5 0 0 1-1.5 1.5H4z"/><path d="M7 3.5v17M9.5 8.5H11.5M9.5 12h2"/><path d="M17.5 5h2.5v10.5l-1.25 2.75-1.25-2.75z"/><path d="M17.5 7.75h2.5"/>',
+    match: '<path d="M5 18.5V5a1.5 1.5 0 0 1 1.5-1.5H19v15H6.5A1.5 1.5 0 0 0 5 20a1.5 1.5 0 0 0 1.5 1.5H19"/><path d="M12 14.2l-2.7-2.6a1.65 1.65 0 0 1 2.4-2.3l.3.3.3-.3a1.65 1.65 0 0 1 2.4 2.3z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.5-4.5"/>',
     quote: '<path d="M10 7H6.5A1.5 1.5 0 0 0 5 8.5V12h5V7zM10 12c0 3-1.5 4.5-4 5.5M19 7h-3.5A1.5 1.5 0 0 0 14 8.5V12h5V7zM19 12c0 3-1.5 4.5-4 5.5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     'check-circle': '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/>',
+    'x-circle': '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    'minus-circle': '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
     circle: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3.3"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>',
     alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.2M12 16.2h.01" stroke-width="2.2"/>',
     x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-    minus: '<path d="M6 12h12"/>',
-    half: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
     restart: '<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5"/>',
     bookmark: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
     list: '<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.4"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>',
+    note: '<path d="M5 4.5h10l4 4V19.5H5z"/><path d="M15 4.5v4h4M8.5 12.5h7M8.5 16h5"/>',
+    guide: '<path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5z"/><path d="M14.5 3.5V7H18M9 11h6M9 14.5h6M9 18h4"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.6 14.3c2.6-.2 4.5 1.5 4.9 4.6"/>',
   };
 
   function icon(name) {
@@ -357,12 +390,13 @@
       screen: 0,
       activeTab: 'ask',
       tabsViewed: ['ask'],
-      picks: [],          // conversation option ids chosen, in order
-      notes: [],          // listening phrases the learner placed correctly
-      listenDone: false,  // learner selected "Done taking notes" with the required notes captured
-      explored: [],       // distinct book ids whose description has been opened
-      inspected: null,    // book id currently open on the display
-      recommended: null,  // book id the learner recommended
+      picks: [],               // conversation option ids chosen, in order
+      notes: [],               // listening phrases the learner placed correctly
+      listenDone: false,       // learner selected "Done taking notes" with the required notes captured
+      listenIntroSeen: false,  // the "Read Alex's response" intro has played for this attempt
+      explored: [],            // distinct book ids whose description has been opened
+      inspected: null,         // book id currently open on the display
+      recommended: null,       // book id the learner recommended
     };
   }
 
@@ -381,6 +415,7 @@
       s.picks = Array.isArray(s.picks) ? s.picks.filter((x) => typeof x === 'string') : [];
       s.notes = Array.isArray(s.notes) ? uniq(s.notes, Object.keys(PHRASES)) : [];
       s.listenDone = s.listenDone === true;
+      s.listenIntroSeen = s.listenIntroSeen === true;
       s.explored = Array.isArray(s.explored) ? uniq(s.explored, bookIds) : [];
       if (!bookIds.includes(s.inspected)) s.inspected = null;
       if (!bookIds.includes(s.recommended)) s.recommended = null;
@@ -397,14 +432,17 @@
   let state = loadState();
 
   // Moment-to-moment interface state that does not need to survive a reload.
-  const freshUI = () => ({ selectedPhrase: null, listenFeedback: null, newNotes: [], detailsOpen: false });
+  const freshUI = () => ({ selectedPhrase: null, listenFeedback: null, newNotes: [], detailsOpen: false, listenStage: null });
   let ui = freshUI();
+  let introTimer = null;
 
   /* ---------- Helpers ---------- */
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Matches the CSS breakpoint where the reader profile leaves the side column
+  const isNarrow = () => window.matchMedia('(max-width: 960px)').matches;
 
   function scrollToEl(el, block = 'start') {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block });
@@ -452,6 +490,7 @@
   function renderNav() {
     const config = SCREENS[state.screen].nav;
     nav.hidden = !config;
+    document.body.classList.toggle('has-nav', !!config);
     if (!config) return;
 
     $('[data-nav-next-label]').textContent = config.label;
@@ -490,7 +529,7 @@
     const id = SCREENS[state.screen].id;
     screenEls.forEach((el, i) => { el.hidden = i !== state.screen; });
     document.body.dataset.screenId = id;
-    document.title = `${SCREENS[state.screen].title} · Find Their Next Great Read`;
+    document.title = `${SCREENS[state.screen].title} · Find their next great read`;
     renderProgress();
 
     if (id === 'framework') renderFramework();
@@ -511,19 +550,21 @@
       navHint.classList.remove('is-nudged');
       void navHint.offsetWidth; // restart the nudge styling
       navHint.classList.add('is-nudged');
+      announce(navHint.textContent);
       return;
     }
     showScreen(state.screen + 1);
   }
 
   function restartCourse() {
+    window.clearTimeout(introTimer);
     state = freshState();
     ui = freshUI();
     saveState();
     showScreen(0);
   }
 
-  /* ---------- 5. Screen 2: framework tabs ---------- */
+  /* ---------- 5. Step 2: framework tabs ---------- */
 
   function renderFramework() {
     TABS.forEach((name) => {
@@ -565,7 +606,7 @@
     selectTab(TABS[next], { focusTab: true });
   }
 
-  /* ---------- 6. Screen 3: branching conversation ---------- */
+  /* ---------- 6. Step 3: branching conversation ---------- */
 
   // Replays the learner's picks and notes to work out where the conversation
   // stands. Choosing a dialogue option and capturing information are kept
@@ -652,17 +693,21 @@
   function coachHTML(entry) {
     const { option, newly } = entry;
     const added = newly.length
-      ? `<p class="coach__added">Added to Alex’s reader profile: ${newly
-          .map((k) => `<span class="tag">${CHOICE_NOTES[k]}</span>`)
-          .join(' ')}</p>`
+      ? `<div class="coach__added">
+          ${iconSpan('note')}
+          <p><span class="coach__added-label">Added to Alex’s reader profile</span>
+          ${newly.map((k) => `<span class="coach__note"><span class="coach__note-cat">${fieldLabel(k)}:</span> ${CHOICE_NOTES[k]}</span>`).join(' ')}</p>
+        </div>`
       : '';
     return `<div class="coach coach--${option.quality}">
-        ${iconSpan(COACH_ICON[option.quality])}
-        <div>
-          <p class="coach__verdict"><span class="visually-hidden">Feedback: </span>${option.verdict}</p>
-          <p>${option.feedback}</p>
-          ${added}
+        <div class="coach__main">
+          ${iconSpan(COACH_ICON[option.quality])}
+          <div>
+            <p class="coach__verdict"><span class="visually-hidden">Feedback: </span>${option.verdict}</p>
+            <p>${option.feedback}</p>
+          </div>
         </div>
+        ${added}
       </div>`;
   }
 
@@ -675,8 +720,7 @@
       const L = entry.listening;
       html += `<div class="exchange${isNew ? ' is-entering' : ''}"${isNew ? ' tabindex="-1" data-newest' : ''}>
         ${msgHTML('you', entry.option.text)}
-        ${msgHTML('alex', L ? listenReplyHTML(L) : entry.option.reply)}
-        ${L ? listenAfterHTML(entry) : coachHTML(entry)}
+        ${L ? listenHTML(entry) : msgHTML('alex', entry.option.reply) + coachHTML(entry)}
       </div>`;
     });
     if (convo.complete) {
@@ -700,12 +744,12 @@
       $('[data-choices-legend]').textContent = convo.entries.length ? 'What do you say next?' : 'How do you respond?';
     }
 
-    // During the task on narrow screens, the profile sits just below the task
+    // During the task on narrow screens, the profile sits below the task as a reference
     $('[data-screen="conversation"] .workspace').classList.toggle('is-listening', convo.listeningActive);
 
     const newest = newestIndex >= 0 ? convo.entries[newestIndex] : null;
     const highlight = (newest ? newest.newly : []).concat(ui.newNotes);
-    renderProfiles(convo, { highlight, interactive: convo.listeningActive ? convo.listening : null });
+    renderProfiles(convo, { highlight, interactive: convo.listeningActive && ui.listenStage !== 'read' ? convo.listening : null });
     ui.newNotes = [];
     updateGate();
   }
@@ -715,7 +759,10 @@
     saveState();
     ui.selectedPhrase = null;
     ui.listenFeedback = null;
-    renderConversation({ newestIndex: deriveConversation().entries.length - 1 });
+    const convo = deriveConversation();
+    // First arrival at the listening task: play the short "read first" intro once per attempt
+    if (convo.listeningActive && !state.listenIntroSeen) startListenIntro();
+    renderConversation({ newestIndex: convo.entries.length - 1 });
     const newest = $('[data-newest]');
     if (newest) {
       newest.focus({ preventScroll: true });
@@ -726,9 +773,11 @@
   // Starting over clears the conversation, the listening notes, and the
   // recommendation that depended on them.
   function restartConversation() {
+    window.clearTimeout(introTimer);
     state.picks = [];
     state.notes = [];
     state.listenDone = false;
+    state.listenIntroSeen = false;
     state.recommended = null;
     state.inspected = null;
     ui = freshUI();
@@ -740,6 +789,35 @@
 
   /* ---------- 7. Active listening task (inside Decision 2) ---------- */
 
+  // Stage 1 ("read"): Alex's reply appears as plain text under "Read Alex's response."
+  // Stage 2 ("capture"): after a short pause the heading and instruction replace the
+  // cue and the phrases become selectable. The switch happens in place (no re-render)
+  // so the highlights can fade in and the paragraph never moves.
+  function startListenIntro() {
+    ui.listenStage = 'read';
+    window.clearTimeout(introTimer);
+    introTimer = window.setTimeout(finishListenIntro, LISTEN_INTRO_MS);
+  }
+
+  function finishListenIntro() {
+    if (ui.listenStage !== 'read') return;
+    ui.listenStage = null;
+    state.listenIntroSeen = true;
+    saveState();
+    const task = $('[data-listen-task]');
+    if (!task) return;
+    task.classList.add('is-capturing');
+    $$('.phrase[data-phrase]', task).forEach((el) => {
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-pressed', 'false');
+    });
+    $$('[data-stage-hidden]', task).forEach((el) => el.removeAttribute('data-stage-hidden'));
+    const convo = deriveConversation();
+    renderProfiles(convo, { interactive: convo.listening });
+    announce(`${LISTEN_TEXT.heading}. ${isNarrow() ? LISTEN_TEXT.instructionInline : LISTEN_TEXT.instruction}`);
+  }
+
   // Categories that can receive a phrase right now: unfinished and applicable.
   function openCategories(L) {
     if (!L || L.done) return [];
@@ -749,40 +827,70 @@
     return open;
   }
 
-  function listenReplyHTML(L) {
-    return LISTEN_REPLY[L.path].map((seg) => {
-      if (typeof seg === 'string') return seg;
-      const p = PHRASES[seg.id];
-      if (L.captured.includes(seg.id)) {
-        // Keep the check mark on the same line as the phrase's last word
-        const cut = p.text.lastIndexOf(' ') + 1;
-        return `<mark class="phrase is-captured">${p.text.slice(0, cut)}<span class="phrase__last">${p.text.slice(cut)}</span><span class="visually-hidden"> (noted)</span></mark>`;
-      }
-      if (L.done) return p.text;
-      const selected = ui.selectedPhrase === seg.id;
-      // An inline element (not <button>) so a long phrase wraps with the sentence.
-      // It carries button semantics and keyboard support; see onKeydown.
-      return `<span class="phrase${selected ? ' is-selected' : ''}" role="button" tabindex="0" data-action="phrase" data-phrase="${seg.id}" aria-pressed="${selected}">${p.text}</span>`;
-    }).join('');
+  function phraseHTML(id, L, live) {
+    const p = PHRASES[id];
+    if (L.captured.includes(id)) {
+      // Keep the check mark on the same line as the phrase's last word
+      const cut = p.text.lastIndexOf(' ') + 1;
+      return `<mark class="phrase is-captured">${p.text.slice(0, cut)}<span class="phrase__last">${p.text.slice(cut)}</span><span class="visually-hidden"> (noted)</span></mark>`;
+    }
+    if (L.done) return p.text;
+    const selected = ui.selectedPhrase === id;
+    // An inline element (not <button>) so a long phrase wraps with the sentence.
+    // It carries button semantics and keyboard support once the task is live; see onKeydown.
+    const attrs = live ? ` role="button" tabindex="0" aria-pressed="${selected}"` : '';
+    return `<span class="phrase${selected ? ' is-selected' : ''}" data-action="phrase" data-phrase="${id}"${attrs}>${p.text}</span>`;
   }
 
-  // Below Alex's reply: the task while it is open, then the acknowledgement and coaching.
-  function listenAfterHTML(entry) {
+  function listenReplyHTML(L, live) {
+    return LISTEN_REPLY[L.path].map((seg) => (typeof seg === 'string' ? seg : phraseHTML(seg.id, L, live))).join('');
+  }
+
+  // Decision 2A: Alex's reply plus the task while open, then the acknowledgement and coaching.
+  function listenHTML(entry) {
     const L = entry.listening;
     if (L.done) {
-      return `<p class="listen__done" tabindex="-1" data-listen-done>${iconSpan('check-circle')}<span>${LISTEN_TEXT.done[L.path]}</span></p>
+      return `${msgHTML('alex', listenReplyHTML(L, false))}
+        <p class="listen__done" tabindex="-1" data-listen-done>${iconSpan('check-circle')}<span>${LISTEN_TEXT.done[L.path]}</span></p>
         ${coachHTML(entry)}`;
     }
+    const live = ui.listenStage !== 'read';
+    const hide = live ? '' : ' data-stage-hidden';
     const fb = ui.listenFeedback;
     const feedback = fb
       ? `<p class="listen__feedback listen__feedback--${fb.tone}">${iconSpan(fb.tone === 'ok' ? 'check-circle' : 'info')}<span>${fb.text}</span></p>`
       : '';
-    return `<div class="listen" data-listen>
-        <p class="instruction">${LISTEN_TEXT.instruction}</p>
+    return `<div class="listen-task${live ? ' is-capturing' : ''}" data-listen-task>
+        <div class="listen-task__cue">
+          <p class="listen-task__read">${LISTEN_TEXT.readCue}</p>
+          <div class="listen-task__capture">
+            <h3 class="listen-task__title">${LISTEN_TEXT.heading}</h3>
+            <p class="instruction"><span class="only-wide">${LISTEN_TEXT.instruction}</span><span class="only-narrow">${LISTEN_TEXT.instructionInline}</span></p>
+          </div>
+        </div>
+        ${msgHTML('alex', listenReplyHTML(L, live))}
+        ${pickerHTML(L)}
         ${feedback}
-        <div class="listen__actions">
+        <div class="listen__actions"${hide}>
           <button type="button" class="btn btn--secondary" data-action="done-notes">${iconSpan('check')}Done taking notes</button>
         </div>
+      </div>`;
+  }
+
+  // Narrow screens only: a compact category picker right below Alex's reply.
+  // It calls the same placement logic as the sidebar profile on wider screens.
+  function pickerHTML(L) {
+    if (!ui.selectedPhrase) return '';
+    const open = openCategories(L);
+    const buttons = PROFILE_FIELDS.map((f) => {
+      const enabled = open.includes(f.key);
+      return `<button type="button" class="picker__option" data-action="place" data-category="${f.key}"${enabled ? '' : ' disabled'}>
+          ${iconSpan(enabled ? 'arrow-right' : 'minus-circle')}<span>${f.label}</span>
+        </button>`;
+    }).join('');
+    return `<div class="picker" role="group" aria-labelledby="picker-label" data-picker>
+        <p class="picker__label" id="picker-label">Choose a category for “${PHRASES[ui.selectedPhrase].text}”</p>
+        <div class="picker__options">${buttons}</div>
       </div>`;
   }
 
@@ -791,7 +899,13 @@
     announce(text);
   }
 
+  // Feedback for an incidental detail, by the category the learner chose
+  function incidentalCoaching(phrase, category) {
+    return phrase.coaching[category] || phrase.coaching.experience;
+  }
+
   function selectPhrase(id) {
+    if (ui.listenStage === 'read') return;
     const L = deriveConversation().listening;
     if (!L || L.done || !L.phraseIds.includes(id) || L.captured.includes(id)) return;
     const open = openCategories(L);
@@ -799,7 +913,7 @@
     // Nothing left to place into (only possible for an incidental detail)
     if (!open.length) {
       ui.selectedPhrase = null;
-      setListenFeedback('retry', PHRASES[id].coaching || LISTEN_TEXT.notYet);
+      setListenFeedback('retry', PHRASES[id].coaching ? incidentalCoaching(PHRASES[id], 'experience') : LISTEN_TEXT.notYet);
       renderConversation();
       focusPhrase(id);
       return;
@@ -809,9 +923,11 @@
     ui.listenFeedback = null;
     renderConversation();
     if (ui.selectedPhrase) {
-      announce(`Selected: ${PHRASES[id].text}. Now select a category in Alex’s reader profile.`);
-      const target = $('[data-screen="conversation"] [data-action="place"]:not([disabled])');
-      if (target) target.focus();
+      announce(`Selected: ${PHRASES[id].text}. Now select its category${isNarrow() ? ' below' : ' in Alex’s reader profile'}.`);
+      // Narrow screens: stay beside the reply. Wide screens: the sidebar profile.
+      const scope = isNarrow() ? '[data-picker]' : '[data-screen="conversation"] [data-profile]';
+      const target = $(`${scope} [data-action="place"]:not([disabled])`);
+      if (target) target.focus({ preventScroll: !isNarrow() });
     } else {
       focusPhrase(id);
     }
@@ -831,18 +947,17 @@
       state.notes = Array.from(new Set(state.notes));
       saveState();
       ui.newNotes = [id];
-      const label = PROFILE_FIELDS.find((f) => f.key === category).label;
-      setListenFeedback('ok', phrase.correct);
-      announce(`${phrase.correct} Added to ${label}: ${phrase.note}.`);
+      ui.listenFeedback = { tone: 'ok', text: phrase.correct };
+      announce(`${phrase.correct} Added to ${fieldLabel(category)}: ${phrase.note}.`);
       renderConversation();
-      const next = $('[data-screen="conversation"] .phrase:not(.is-captured)') || $('[data-action="done-notes"]');
+      const next = $('[data-screen="conversation"] .phrase[data-phrase]') || $('[data-action="done-notes"]');
       if (next) next.focus();
       return;
     }
 
     const text = phrase.category
       ? (WRONG_CATEGORY[phrase.category] || {})[category] || LISTEN_TEXT.notYet
-      : phrase.coaching;
+      : incidentalCoaching(phrase, category);
     setListenFeedback('retry', text);
     renderConversation();
     focusPhrase(id);
@@ -854,6 +969,7 @@
   }
 
   function finishNotes() {
+    if (ui.listenStage === 'read') return;
     const L = deriveConversation().listening;
     if (!L || L.done) return;
     if (!L.complete) {
@@ -907,16 +1023,19 @@
               </button>
             </li>`;
         }
-        return `<li class="notes__item${c.complete ? ' is-complete' : ''}${canTarget ? ' is-inactive' : ''}"><div class="notes__row">${inner}</div></li>`;
+        const disabled = canTarget && !c.complete;
+        return `<li class="notes__item${c.complete ? ' is-complete' : ''}${canTarget ? ' is-inactive' : ''}"><div class="notes__row"${disabled ? ' aria-disabled="true"' : ''}>${inner}</div></li>`;
       }).join('');
 
       host.innerHTML = `
         <section class="notes" aria-labelledby="notes-title-${n}">
           <div class="notes__head">
             <img class="avatar avatar--lg" src="assets/alex-portrait.jpg" alt="" width="119" height="120">
-            <h3 class="notes__title" id="notes-title-${n}">Alex’s reader profile</h3>
+            <div>
+              <h3 class="notes__title" id="notes-title-${n}">Alex’s reader profile</h3>
+              <p class="notes__meter"><span class="notes__dots" aria-hidden="true">${dots}</span>${done} of ${profile.length} categories complete</p>
+            </div>
           </div>
-          <p class="notes__meter"><span class="notes__dots" aria-hidden="true">${dots}</span>${done} of ${profile.length} categories complete</p>
           <ul class="notes__list">${rows}</ul>
         </section>`;
     });
@@ -926,10 +1045,10 @@
     }
   }
 
-  /* ---------- 9. Screen 4: the book display ---------- */
+  /* ---------- 9. Step 4: the book display ---------- */
 
   function labelHTML(book, isPick, explored) {
-    let status = '';
+    let status = '<span class="talker__status talker__status--empty" aria-hidden="true">&nbsp;</span>';
     if (isPick) status = `<span class="talker__status">${iconSpan('bookmark')}Recommended</span>`;
     else if (explored) status = `<span class="talker__status talker__status--quiet">${iconSpan('check')}Explored</span>`;
     return `<span class="talker__title">${book.title}</span>
@@ -943,16 +1062,18 @@
     $('[data-shelf]').innerHTML = BOOKS.map((b) => {
       const isPick = state.recommended === b.id;
       const explored = state.explored.includes(b.id);
-      return `<li>
+      return `<li class="shelf__item">
         <button type="button" class="book" data-action="inspect" data-book="${b.id}" aria-pressed="${state.inspected === b.id}">
-          <span class="book__flag" aria-hidden="true">${iconSpan('check')}Selected</span>
-          <span class="book__frame">${coverImg(b)}</span>
-          ${isPick ? '<svg class="book__ribbon" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path d="M0 0h24v32l-12-8-12 8z" fill="currentColor"/></svg>' : ''}
-          <span class="book__label visually-hidden">${labelHTML(b, isPick, explored)}</span>
+          <span class="book__frame">${coverImg(b)}
+            ${isPick ? '<svg class="book__ribbon" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path d="M0 0h24v32l-12-8-12 8z" fill="currentColor"/></svg>' : ''}
+          </span>
+          <span class="book__check" aria-hidden="true">${iconSpan('check')}</span>
+          <span class="book__label">${labelHTML(b, isPick, explored)}</span>
         </button>
       </li>`;
     }).join('');
 
+    // Wide screens: titles sit under the shelf ledge, aligned to each cover
     $('[data-talkers]').innerHTML = BOOKS.map((b) => `<li class="talker">${labelHTML(b, state.recommended === b.id, state.explored.includes(b.id))}</li>`).join('');
 
     const n = state.explored.length;
@@ -966,9 +1087,11 @@
 
   function renderDetail() {
     const host = $('[data-detail]');
+    const main = $('[data-rec-main]');
     const book = BOOKS.find((b) => b.id === state.inspected);
+    main.classList.toggle('is-dimmed', !!book && ui.detailsOpen && !isNarrow());
     if (!book) {
-      host.innerHTML = `<p class="detail__empty">${iconSpan('search')}Select a book from the display to read its description.</p>`;
+      host.innerHTML = `<p class="detail__empty">${iconSpan('search')}No book selected yet.</p>`;
       return;
     }
 
@@ -988,17 +1111,17 @@
 
     host.innerHTML = `
       <article class="detail__card" aria-labelledby="detail-title">
-        <div>
-          <p class="detail__kicker">${isPick ? 'Your recommendation' : 'Selected'}</p>
+        <div class="detail__intro">
+          <p class="detail__kicker">${isPick ? 'Your recommendation' : 'Selected book'}</p>
           <h3 class="detail__title" id="detail-title">${book.title}</h3>
           <p class="detail__author">${book.author}</p>
-          <p class="detail__desc">${book.description}</p>
+          <div class="detail__desc">${book.description.map((para) => `<p>${para}</p>`).join('')}</div>
         </div>
         <p class="instruction instruction--sub">Select Book details if you need more information.</p>
         <div class="detail__actions">
           ${action}
           <div class="details-anchor">
-            <button type="button" class="btn btn--secondary btn--quiet" data-action="toggle-details" aria-expanded="${ui.detailsOpen}" aria-controls="book-details">${iconSpan('list')}Book details</button>
+            <button type="button" class="btn btn--secondary" data-action="toggle-details" aria-expanded="${ui.detailsOpen}" aria-controls="book-details">${iconSpan('list')}Book details</button>
             ${ui.detailsOpen ? detailsHTML(book) : ''}
           </div>
         </div>
@@ -1022,27 +1145,34 @@
   function verdictHTML(book) {
     const rows = PROFILE_FIELDS.map((f) => {
       const [status, text] = book.match[f.key];
-      return `<tr>
+      return `<tr class="match-row match-row--${status}">
         <td><span class="match-table__cat">${f.label}</span>${f.want}</td>
-        <td><span class="match match--${status}">${iconSpan(MATCH_ICON[status])}<span><span class="visually-hidden">${MATCH_LABEL[status]}: </span>${text}</span></span></td>
+        <td><span class="match match--${status}">${iconSpan(MATCH_ICON[status])}<span><span class="match__label">${MATCH_LABEL[status]}</span>${text}</span></span></td>
       </tr>`;
     }).join('');
 
-    const next = book.fit === 'strong'
-      ? '<p class="verdict__next">Continue when you’re ready.</p>'
-      : `<p class="verdict__next">Take another look at the display and choose a different book.</p>
-         <p><button type="button" class="link-btn" data-action="back-to-shelf">Back to the display${iconSpan('arrow-right')}</button></p>`;
+    const strong = book.fit === 'strong';
+    const next = strong
+      ? `${modelHTML(book)}<p class="verdict__next verdict__next--done">${iconSpan('check-circle')}Continue when you’re ready.</p>`
+      : `<div class="verdict__retry">
+           <p class="verdict__next">Take another look at the display and choose a different book.</p>
+           <button type="button" class="btn btn--secondary" data-action="back-to-shelf">${iconSpan('arrow-left')}Back to the display</button>
+         </div>`;
 
     return `
       <section class="verdict verdict--${book.fit}" tabindex="-1" data-verdict aria-labelledby="verdict-title">
         <div class="verdict__head">
-          ${iconSpan(FIT_ICON[book.fit])}
-          <div>
-            <p class="verdict__kicker">Feedback</p>
-            <h4 class="verdict__title" id="verdict-title">${book.verdict}</h4>
+          <div class="verdict__headline">
+            ${iconSpan(FIT_ICON[book.fit])}
+            <div>
+              <p class="verdict__kicker">Feedback</p>
+              <h4 class="verdict__title" id="verdict-title">${book.verdict}</h4>
+              <p class="verdict__book"><cite>${book.title}</cite> · ${book.author}</p>
+            </div>
           </div>
+          <span class="verdict__thumb">${coverImg(book)}</span>
+          <p class="verdict__body">${book.feedback}</p>
         </div>
-        <p class="verdict__body">${book.feedback}</p>
         <table class="match-table">
           <caption class="visually-hidden">How ${book.title} compares with Alex’s reader profile</caption>
           <thead><tr><th scope="col">Alex’s reader profile</th><th scope="col">This book</th></tr></thead>
@@ -1050,6 +1180,17 @@
         </table>
         ${next}
       </section>`;
+  }
+
+  // The model recommendation concludes the scenario, shown only after the strongest match.
+  function modelHTML(book) {
+    return `<figure class="model">
+        <div class="model__cover">${coverImg(book)}</div>
+        <div class="model__body">
+          <figcaption class="model__label">A thoughtful recommendation for Alex</figcaption>
+          <blockquote class="model__quote">${MODEL_QUOTE}</blockquote>
+        </div>
+      </figure>`;
   }
 
   function inspectBook(id) {
@@ -1060,7 +1201,15 @@
     ui.detailsOpen = false;
     saveState();
     renderRecommendation();
-    $(`.book[data-book="${id}"]`).focus({ preventScroll: true });
+    const bookEl = $(`.book[data-book="${id}"]`);
+    bookEl.focus({ preventScroll: true });
+    // Keep the chosen cover in view inside the swipeable shelf (narrow screens)
+    const shelf = $('[data-shelf]');
+    if (shelf.scrollWidth > shelf.clientWidth) {
+      const li = bookEl.parentElement;
+      const left = li.offsetLeft - (shelf.clientWidth - li.offsetWidth) / 2;
+      shelf.scrollTo({ left: Math.max(0, left), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
     scrollToEl($('[data-detail]'), 'nearest');
     if (wasNew) announce(`${state.explored.length} of ${BOOKS.length} books explored.`);
   }
@@ -1085,7 +1234,7 @@
     const verdict = $('[data-verdict]');
     if (verdict) {
       verdict.focus({ preventScroll: true });
-      scrollToEl(verdict, 'nearest');
+      scrollToEl(verdict, 'start');
     }
   }
 
@@ -1109,6 +1258,11 @@
     }
   }
 
+  function backToShelf() {
+    const target = $('.book[aria-pressed="true"]') || $('.book');
+    if (target) { target.focus({ preventScroll: true }); scrollToEl($('.task'), 'start'); }
+  }
+
   /* ---------- 10. Event wiring and start-up ---------- */
 
   function onClick(event) {
@@ -1118,7 +1272,7 @@
     }
 
     const el = event.target.closest('[data-action]');
-    if (!el) return;
+    if (!el || el.disabled) return;
 
     switch (el.dataset.action) {
       case 'next': goNext(el); break;
@@ -1134,11 +1288,7 @@
       case 'recommend': recommendBook(el.dataset.book); break;
       case 'toggle-details': if (ui.detailsOpen) closeDetails(); else openDetails(); break;
       case 'close-details': closeDetails(); break;
-      case 'back-to-shelf': {
-        const target = $('.book[aria-pressed="true"]') || $('.book');
-        if (target) { target.focus({ preventScroll: true }); scrollToEl($('.display'), 'start'); }
-        break;
-      }
+      case 'back-to-shelf': backToShelf(); break;
       default: break;
     }
   }
@@ -1172,6 +1322,10 @@
     });
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeydown);
+    // Dimming behind Book details applies only on wide screens
+    window.matchMedia('(max-width: 960px)').addEventListener('change', () => {
+      if (state.screen === 3) renderDetail();
+    });
 
     // Guard against a saved screen whose prerequisites are no longer met
     if (state.screen >= 3 && !isGateOpen('conversation')) state.screen = 2;

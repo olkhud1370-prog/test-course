@@ -1,4 +1,4 @@
-# Find Their Next Great Read
+# Find their next great read
 
 A short (about 6 minute) HTML5 microlearning experience for new booksellers at **The Linden Bookshop**, a fictional independent bookstore.
 
@@ -11,23 +11,26 @@ A short (about 6 minute) HTML5 microlearning experience for new booksellers at *
 | `index.html` | Page structure and all five screens |
 | `styles.css` | Design tokens (palette, type, spacing), layout grid, components, motion, and responsive rules |
 | `script.js` | Navigation, learner state, conversation branching, the active listening task, reader profile, book exploration and details, and the line icon set |
-| `fonts/` | Source Sans 3 (variable WOFF2, Latin), used for all interface text, with its SIL Open Font License (`OFL.txt`). Lora is also stored here but is no longer used by the course. |
+| `fonts/` | DM Sans (headings) and Source Sans 3 (body), both variable WOFF2 (Latin) with their SIL Open Font Licenses (`OFL.txt`). Lora is also stored here but is not used by the course. |
 | `CLAUDE.md` | Project and development standards |
-| `assets/` | Approved brand assets: logo, brand lockup, bookshop photo, Alex portrait, and the four book covers |
+| `assets/` | Linden wordmark and favicon (SVG), Alex portrait, the four book covers, and `photos/` (optimized WebP and JPEG versions of the three Phase 2 photographs at two sizes each) |
 | `design/design-system.md` | Visual design system (tokens, type, layout, screen direction) |
+| `design/Linden_Phase_2_Revision_Specification.md` | Approved Phase 2 revision specification |
+| `design/source-photos/`, `design/brand/` | Full-size original photographs and brand files (SVG and PNG). Not loaded by the course. |
+| `design/archive/` | Phase 1 assets replaced in Phase 2 (old logo, brand lockup, bookshop photo) |
 | `design/brand-board.png` | Brand board, the visual reference for the design system (not used in the course itself) |
 | `design/CLAUDE-RESTYLE-PROMPT.txt` | Brief for the visual redesign |
-| `review/` | Desktop screenshots (1440 × 900) of all five screens for design review |
+| `review/` | Phase 2 screenshots for design review: desktop (1440 × 900), short laptop (1366 × 680), phone (390 × 844) and 320px |
 
 There is no build step and no external dependency. Fonts, photography, and book covers are all stored in the project, so the course works offline.
 
 ### Screens
 
-1. **Welcome**: an editorial title screen paired with bookshop photography and the brand lockup.
-2. **The art of recommending**: the Ask, Listen, Match framework, presented as keyboard-accessible tabs. Learners view all three steps before continuing.
-3. **Behind the counter**: a branching conversation with Alex, set in the shop. Each decision has one strongest question; weaker choices get coaching and can be retried. After Alex describes a favorite book, learners take notes themselves: they select highlighted phrases in Alex's reply and place each in the right category of Alex's reader profile (Genre, Reading experience, Deal-breakers, Series preference), leaving unrelated details unselected. Learners continue once all four categories are complete.
-4. **Your recommendation**: four books on a curated display. Learners open each book's description (all four are required before recommending), can check an optional **Book details** layer, then recommend a book and see how it compares with Alex's reader profile. They can reconsider until they choose the strongest match.
-5. **Take it to the floor**: a framework summary, a model recommendation, brief next steps, and a restart option.
+1. **Welcome**: course title and introduction on the left, a full-height bookshop photograph on the right (stacked on phones).
+2. **The art of recommending**: the Ask, Listen, Match framework, presented as keyboard-accessible tabs, each with guidance and a worked example. Learners view all three steps before continuing.
+3. **Behind the counter**: a branching conversation with Alex, set in the shop. Each decision has one strongest question; weaker choices get coaching and can be retried. After Alex describes a favorite book, learners first read the reply; a moment later the phrases highlight and learners take notes themselves: they select highlighted phrases in Alex's reply and place each in the right category of Alex's reader profile (Genre, Reading experience, Deal-breakers, Series preference), leaving unrelated details unselected. On phones, a category picker appears directly below Alex's reply. Learners continue once all four categories are complete.
+4. **Your recommendation**: four books on a curated display. Learners open each book's description (all four are required before recommending), can check an optional **Book details** layer, then recommend a book and see how it compares with Alex's reader profile. They can reconsider until they choose the strongest match, which concludes with a model recommendation for Alex.
+5. **Take it to the floor**: a course-complete summary of the three steps, next steps with two on-the-job resources, and a restart option.
 
 ## Preview locally
 
@@ -61,11 +64,11 @@ All paths are relative, so the course works from any subfolder or domain.
 
 - Full keyboard support, with a skip link, visible focus states, and arrow-key navigation between tabs.
 - Focus moves to each new screen heading, to each new conversation exchange, and to recommendation feedback, so screen reader users hear new content.
-- Animations are turned off when the learner's system requests reduced motion.
+- Animations are turned off when the learner's system requests reduced motion. The listening task keeps the same two stages (read, then capture) without the fade.
 - Back and Continue sit in the same bar at the bottom of every screen. Continue explains what is needed when a step is not yet complete.
 - Responsive from 320px phones to wide desktops. On narrower screens the reader profile moves above the activity, and the book display becomes a swipeable shelf.
 - The listening task works by selection alone (mouse, touch, or keyboard: Enter or Space selects, Escape clears a selection). Dragging is not used.
-- The Book details layer opens with its button and closes with its close button, Escape, a click outside it, or by moving to another book. Focus returns to the button.
+- The Book details layer opens with its button and closes with its close button, Escape, or a click outside it. On wider screens the shelf and description dim behind it (the reader profile stays clear); on phones the details appear inline. Focus returns to the button.
 - Learner progress is saved in `sessionStorage` (conversation choices, listening notes, books explored, recommendation), so a page refresh keeps the learner's place. Closing the tab, or selecting **Start again**, clears it. Progress saved by an earlier version of the course is ignored rather than converted.
 
 ## Not included

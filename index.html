@@ -2,29 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Find Their Next Great Read · The Linden Bookshop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find their next great read · The Linden Bookshop</title>
   <meta name="description" content="Bookseller onboarding microlearning: use open-ended questions and customer preferences to recommend the right book.">
   <meta name="theme-color" content="#F5F0E6">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/linden-favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="design/brand/linden-favicon.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-screen-id="welcome">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ============ Masthead: brand, module title, progress ============ -->
+  <!-- ============ Masthead: wordmark, course title, progress ============ -->
   <header class="masthead">
     <div class="container masthead__inner">
-      <p class="brand">
-        <svg class="brand__mark" viewBox="0 0 70 62" aria-hidden="true" focusable="false">
-          <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M35 58Q18 45 5 49V17Q20 13 35 27Q50 13 65 17V49Q50 45 35 58V27"/>
-            <path d="M35 25Q20 8 29 4Q38 8 35 25Q44 6 51 10Q52 20 35 25"/>
-          </g>
-        </svg>
-        <span class="brand__name">The Linden Bookshop</span>
-      </p>
-      <p class="masthead__module">Find Their Next Great Read</p>
+      <img class="brand" src="assets/linden-compact.svg" alt="The Linden Bookshop" width="477" height="175">
+      <p class="masthead__module">Find their next great read</p>
       <div class="progress">
         <p class="progress__label">
           <span class="progress__count">Step <span data-progress-current>1</span> of <span data-progress-total>5</span></span>
@@ -37,145 +30,149 @@
 
   <main id="main">
 
-    <!-- ============ Screen 1: Welcome ============ -->
+    <!-- ============ Step 1: Welcome ============ -->
     <section class="screen screen--welcome" data-screen="welcome" aria-labelledby="welcome-title">
-      <div class="container welcome">
+      <div class="welcome">
         <div class="welcome__text">
           <p class="eyebrow">Bookseller onboarding</p>
-          <h1 class="welcome__title" id="welcome-title" tabindex="-1" data-focus-target>Find Their Next Great Read</h1>
+          <h1 class="welcome__title" id="welcome-title" tabindex="-1" data-focus-target>Find their next great read</h1>
           <p class="welcome__subtitle">The art of a thoughtful book recommendation</p>
           <div class="welcome__copy">
             <p>At The Linden Bookshop, we don’t just sell books. We help readers discover stories they’ll love.</p>
-            <p>A great recommendation starts with a conversation, not a bestseller list.</p>
-            <p class="welcome__expect">In this short course, you’ll practice asking thoughtful questions, identifying what matters to a reader, and choosing a book that fits their preferences.</p>
+            <p class="welcome__key">A great recommendation starts with a conversation, not a bestseller list.</p>
+            <p>In this short course, you’ll practice asking thoughtful questions, identifying what matters to a reader, and choosing a book that fits their preferences.</p>
           </div>
           <div class="welcome__actions">
             <button type="button" class="btn btn--primary btn--lg" data-action="next">Let’s begin <span class="icon" data-icon="arrow-right"></span></button>
             <span class="welcome__meta"><span class="icon" data-icon="clock"></span>About 6 minutes</span>
           </div>
         </div>
-
-        <figure class="welcome__visual">
-          <div class="welcome__photo">
-            <img src="assets/bookshop-interior.jpg" alt="" width="965" height="219">
-          </div>
-          <img class="welcome__lockup" src="assets/brand-lockup.jpg" width="556" height="249" alt="The Linden Bookshop. Stories worth finding.">
-        </figure>
+        <picture class="welcome__photo">
+          <source type="image/webp" srcset="assets/photos/welcome-720.webp 720w, assets/photos/welcome-1086.webp 1086w" sizes="(max-width: 960px) 100vw, 45vw">
+          <img src="assets/photos/welcome-1086.jpg" srcset="assets/photos/welcome-720.jpg 720w, assets/photos/welcome-1086.jpg 1086w" sizes="(max-width: 960px) 100vw, 45vw" alt="" width="1086" height="1448">
+        </picture>
       </div>
     </section>
 
-    <!-- ============ Screen 2: The art of recommending ============ -->
+    <!-- ============ Step 2: The art of recommending ============ -->
     <section class="screen" data-screen="framework" aria-labelledby="framework-title" hidden>
       <div class="container">
         <header class="screen-head">
-          <div>
-            <p class="eyebrow"><span class="eyebrow__num">02</span>The framework</p>
-            <h2 class="screen-title" id="framework-title" tabindex="-1" data-focus-target>The art of recommending</h2>
-          </div>
+          <p class="eyebrow">The framework</p>
+          <h2 class="screen-title" id="framework-title" tabindex="-1" data-focus-target>The art of recommending</h2>
         </header>
 
         <div class="framework">
           <p class="instruction">Select each step to explore the framework.</p>
           <div class="tabs" role="tablist" aria-label="Three steps to a great recommendation">
             <button type="button" class="tab" role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="true" data-tab="ask">
-              <span class="tab__icon icon" data-icon="chat"></span>
-              <span class="tab__num">01</span>
+              <span class="tab__icon icon" data-icon="ask"></span>
+              <span class="tab__num">1</span>
               <span class="tab__name">Ask</span>
               <span class="tab__status" data-tab-status></span>
             </button>
             <button type="button" class="tab" role="tab" id="tab-listen" aria-controls="panel-listen" aria-selected="false" tabindex="-1" data-tab="listen">
               <span class="tab__icon icon" data-icon="listen"></span>
-              <span class="tab__num">02</span>
+              <span class="tab__num">2</span>
               <span class="tab__name">Listen</span>
               <span class="tab__status" data-tab-status></span>
             </button>
             <button type="button" class="tab" role="tab" id="tab-match" aria-controls="panel-match" aria-selected="false" tabindex="-1" data-tab="match">
-              <span class="tab__icon icon" data-icon="book"></span>
-              <span class="tab__num">03</span>
+              <span class="tab__icon icon" data-icon="match"></span>
+              <span class="tab__num">3</span>
               <span class="tab__name">Match</span>
               <span class="tab__status" data-tab-status></span>
             </button>
           </div>
 
-          <div class="panel" role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" tabindex="0">
-            <span class="panel__numeral" aria-hidden="true">01</span>
-            <div class="panel__body">
-              <h3 class="panel__lead">Get to know the reader.</h3>
-              <ul class="panel__list">
-                <li>Ask what they enjoy reading.</li>
-                <li>Find out what kind of reading experience they want.</li>
-                <li>Avoid assuming their preferences.</li>
-              </ul>
-              <button type="button" class="link-btn" data-action="tab-next" data-target="listen">Next step: Listen <span class="icon" data-icon="arrow-right"></span></button>
+          <div class="panels">
+            <div class="panel" role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" tabindex="0">
+              <div class="panel__body">
+                <h3 class="panel__lead">Get to know the reader.</h3>
+                <ul class="panel__list">
+                  <li>Start with open-ended questions that invite conversation.</li>
+                  <li>Explore books, authors or stories the reader has enjoyed in the past.</li>
+                  <li>Find out what kind of reading experience they’re looking for now.</li>
+                  <li>Avoid making assumptions or recommending a book too soon.</li>
+                </ul>
+              </div>
+              <div class="example">
+                <p class="example__label"><span class="icon" data-icon="quote"></span>Examples</p>
+                <dl class="example__pairs">
+                  <div><dt>Opening question</dt><dd>“What’s a book you’ve really enjoyed recently?”</dd></div>
+                  <div><dt>Follow-up question</dt><dd>“What did you particularly like about it?”</dd></div>
+                </dl>
+              </div>
+              <p class="panel__next"><button type="button" class="link-btn" data-action="tab-next" data-target="listen">Next step: Listen <span class="icon" data-icon="arrow-right"></span></button></p>
             </div>
-            <figure class="example">
-              <figcaption class="example__label"><span class="icon" data-icon="quote"></span>Example</figcaption>
-              <blockquote class="example__text example__text--quote">“What’s a book you’ve really enjoyed recently?”</blockquote>
-            </figure>
-          </div>
 
-          <div class="panel" role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" tabindex="0" hidden>
-            <span class="panel__numeral" aria-hidden="true">02</span>
-            <div class="panel__body">
-              <h3 class="panel__lead">Identify what matters to the reader.</h3>
-              <ul class="panel__list">
-                <li>Pay attention to genre, mood, and pacing.</li>
-                <li>Notice preferences and deal-breakers.</li>
-                <li>Clarify anything that is unclear.</li>
-              </ul>
-              <button type="button" class="link-btn" data-action="tab-next" data-target="match">Next step: Match <span class="icon" data-icon="arrow-right"></span></button>
+            <div class="panel" role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" tabindex="0" hidden>
+              <div class="panel__body">
+                <h3 class="panel__lead">Identify what matters to the reader.</h3>
+                <ul class="panel__list">
+                  <li>Listen for clues about the reader’s preferred genre, mood and pacing.</li>
+                  <li>Identify preferences that could help narrow down your recommendations.</li>
+                  <li>Pay particular attention to deal-breakers: things the reader specifically wants to avoid.</li>
+                  <li>Ask follow-up questions when something is unclear.</li>
+                </ul>
+              </div>
+              <div class="example">
+                <p class="example__label"><span class="icon" data-icon="quote"></span>Example</p>
+                <p class="example__text">“I love fantasy, but I don’t want to get invested in a whole series right now. And I really can’t read books that involve animal cruelty.”</p>
+                <p class="example__sub">What you’ve learned:</p>
+                <ul class="example__learned">
+                  <li><span>Genre:</span> Fantasy</li>
+                  <li><span>Series preference:</span> Standalone</li>
+                  <li><span>Deal-breaker:</span> Animal cruelty</li>
+                </ul>
+              </div>
+              <p class="panel__next"><button type="button" class="link-btn" data-action="tab-next" data-target="match">Next step: Match <span class="icon" data-icon="arrow-right"></span></button></p>
             </div>
-            <figure class="example">
-              <figcaption class="example__label"><span class="icon" data-icon="search"></span>Example</figcaption>
-              <p class="example__text">A reader who enjoys mysteries may prefer atmospheric stories over fast-paced thrillers.</p>
-            </figure>
-          </div>
 
-          <div class="panel" role="tabpanel" id="panel-match" aria-labelledby="tab-match" tabindex="0" hidden>
-            <span class="panel__numeral" aria-hidden="true">03</span>
-            <div class="panel__body">
-              <h3 class="panel__lead">Connect the book to the reader.</h3>
-              <ul class="panel__list">
-                <li>Recommend a title that reflects their preferences.</li>
-                <li>Explain why you think it is a good fit.</li>
-                <li>Give the customer room to decide.</li>
-              </ul>
+            <div class="panel" role="tabpanel" id="panel-match" aria-labelledby="tab-match" tabindex="0" hidden>
+              <div class="panel__body">
+                <h3 class="panel__lead">Connect the right book to the reader.</h3>
+                <ul class="panel__list">
+                  <li>Use the reader’s preferences to narrow down possible titles.</li>
+                  <li>Check for any deal-breakers before recommending a book.</li>
+                  <li>Explain why the book is a good fit for this particular reader.</li>
+                  <li>Give the customer room to decide.</li>
+                </ul>
+              </div>
+              <div class="example">
+                <p class="example__label"><span class="icon" data-icon="quote"></span>Example</p>
+                <p class="example__text">“Since you enjoy fantasy, I think you might like this one. It’s a standalone novel, and it avoids the content you mentioned. Would you like to take a look?”</p>
+              </div>
             </div>
-            <figure class="example">
-              <figcaption class="example__label"><span class="icon" data-icon="quote"></span>Example</figcaption>
-              <blockquote class="example__text example__text--quote">“Since you enjoy character-driven mysteries, I think you might like this one.”</blockquote>
-            </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ Screen 3: Behind the counter ============ -->
+    <!-- ============ Step 3: Behind the counter ============ -->
     <section class="screen" data-screen="conversation" aria-labelledby="conversation-title" hidden>
       <div class="container">
         <header class="screen-head">
-          <div>
-            <p class="eyebrow"><span class="eyebrow__num">03</span>Practice</p>
-            <h2 class="screen-title" id="conversation-title" tabindex="-1" data-focus-target>Behind the counter</h2>
-          </div>
+          <p class="eyebrow">Practice</p>
+          <h2 class="screen-title" id="conversation-title" tabindex="-1" data-focus-target>Behind the counter</h2>
           <p class="screen-head__deck">Alex’s reader profile fills in as you learn more.</p>
         </header>
 
         <div class="workspace">
           <div class="workspace__main">
             <figure class="scene">
-              <img class="scene__photo" src="assets/bookshop-interior.jpg" alt="" width="965" height="219">
-              <figcaption class="scene__caption">
-                <img class="avatar avatar--lg" src="assets/alex-portrait.jpg" alt="" width="119" height="120">
-                <span>Alex approaches the counter.</span>
-              </figcaption>
+              <picture>
+                <source type="image/webp" srcset="assets/photos/conversation-1280.webp 1280w, assets/photos/conversation-1937.webp 1937w" sizes="(max-width: 960px) 100vw, 760px">
+                <img class="scene__photo" src="assets/photos/conversation-1280.jpg" srcset="assets/photos/conversation-1280.jpg 1280w, assets/photos/conversation-1937.jpg 1937w" sizes="(max-width: 960px) 100vw, 760px" alt="" width="1937" height="812">
+              </picture>
+              <figcaption class="scene__caption">Alex approaches the counter.</figcaption>
             </figure>
 
             <div class="dialogue" data-transcript></div>
 
             <fieldset class="respond" data-choices>
               <legend class="respond__legend"><span class="icon" data-icon="chat"></span><span data-choices-legend>How do you respond?</span></legend>
-              <p class="instruction">Select how you would respond to Alex.</p>
+              <p class="instruction">Select the most effective response.</p>
               <div class="respond__list" data-choices-list></div>
             </fieldset>
 
@@ -190,23 +187,22 @@
       </div>
     </section>
 
-    <!-- ============ Screen 4: Your recommendation ============ -->
+    <!-- ============ Step 4: Your recommendation ============ -->
     <section class="screen" data-screen="recommendation" aria-labelledby="recommendation-title" hidden>
       <div class="container">
         <header class="screen-head">
-          <div>
-            <p class="eyebrow"><span class="eyebrow__num">04</span>Apply</p>
-            <h2 class="screen-title" id="recommendation-title" tabindex="-1" data-focus-target>Your recommendation</h2>
-          </div>
+          <p class="eyebrow">Apply</p>
+          <h2 class="screen-title" id="recommendation-title" tabindex="-1" data-focus-target>Your recommendation</h2>
         </header>
 
         <div class="workspace">
-          <div class="workspace__main">
+          <div class="workspace__main" data-rec-main>
             <div class="task">
-              <p class="instruction">Explore all four books, then recommend the one that best fits Alex’s preferences.</p>
+              <p class="instruction">Select each book to explore its description. Then recommend the one that best fits Alex’s preferences.</p>
               <p class="task__progress" data-explored></p>
             </div>
             <div class="display">
+              <p class="display__swipe" aria-hidden="true"><span class="icon" data-icon="arrow-left"></span>Swipe to explore books<span class="icon" data-icon="arrow-right"></span></p>
               <ul class="display__shelf" data-shelf aria-label="Books to consider"></ul>
               <div class="display__ledge" aria-hidden="true"></div>
               <ul class="display__talkers" data-talkers aria-hidden="true"></ul>
@@ -220,61 +216,54 @@
       </div>
     </section>
 
-    <!-- ============ Screen 5: Take it to the floor ============ -->
+    <!-- ============ Step 5: Take it to the floor ============ -->
     <section class="screen" data-screen="summary" aria-labelledby="summary-title" hidden>
       <div class="container">
-        <div class="summary">
-          <div class="summary__intro">
-            <p class="eyebrow"><span class="eyebrow__num">05</span>Wrap-up</p>
+        <header class="screen-head screen-head--summary">
+          <div>
+            <p class="eyebrow">Wrap-up</p>
             <h2 class="screen-title" id="summary-title" tabindex="-1" data-focus-target>Take it to the floor</h2>
-            <p class="summary__motto" aria-label="Ask. Listen. Match.">
-              <span>Ask<span class="summary__dot">.</span></span>
-              <span>Listen<span class="summary__dot">.</span></span>
-              <span>Match<span class="summary__dot">.</span></span>
-            </p>
           </div>
+          <p class="complete-badge"><span class="icon" data-icon="check-circle"></span>Course complete</p>
+        </header>
 
-          <ol class="principles">
-            <li class="principle">
-              <span class="principle__num">01</span>
-              <span class="principle__icon icon" data-icon="chat"></span>
-              <span class="principle__text"><strong>Ask.</strong> Get to know the reader.</span>
-            </li>
-            <li class="principle">
-              <span class="principle__num">02</span>
-              <span class="principle__icon icon" data-icon="listen"></span>
-              <span class="principle__text"><strong>Listen.</strong> Identify what matters to the reader.</span>
-            </li>
-            <li class="principle">
-              <span class="principle__num">03</span>
-              <span class="principle__icon icon" data-icon="book"></span>
-              <span class="principle__text"><strong>Match.</strong> Connect the book to the reader.</span>
-            </li>
-          </ol>
+        <div class="recap">
+          <div class="recap__text">
+            <p class="recap__intro">Every reader is different. Use these three steps to make thoughtful, personalized recommendations.</p>
+            <ol class="principles">
+              <li class="principle">
+                <span class="principle__icon icon" data-icon="ask"></span>
+                <span class="principle__text"><strong>Ask</strong> Get to know the reader.</span>
+              </li>
+              <li class="principle">
+                <span class="principle__icon icon" data-icon="listen"></span>
+                <span class="principle__text"><strong>Listen</strong> Identify what matters to the reader.</span>
+              </li>
+              <li class="principle">
+                <span class="principle__icon icon" data-icon="match"></span>
+                <span class="principle__text"><strong>Match</strong> Connect the right book to the reader.</span>
+              </li>
+            </ol>
+          </div>
+          <picture class="recap__photo">
+            <source type="image/webp" srcset="assets/photos/summary-960.webp 960w, assets/photos/summary-1536.webp 1536w" sizes="(max-width: 960px) 100vw, 560px">
+            <img src="assets/photos/summary-960.jpg" srcset="assets/photos/summary-960.jpg 960w, assets/photos/summary-1536.jpg 1536w" sizes="(max-width: 960px) 100vw, 560px" alt="A bookseller shows a customer a book in the shop." width="1536" height="1024">
+          </picture>
         </div>
-
-        <figure class="model">
-          <div class="model__cover">
-            <img src="assets/lantern-house.jpg" alt="" width="222" height="301">
-          </div>
-          <div class="model__body">
-            <figcaption class="model__label">
-              <img class="avatar" src="assets/alex-portrait.jpg" alt="" width="119" height="120">
-              A thoughtful recommendation for Alex
-            </figcaption>
-            <blockquote class="model__quote">“Based on what you’ve told me, I think you might enjoy <cite>The Lantern House</cite>. It’s an atmospheric mystery with richly developed characters and very little violence. It’s also a standalone, so you’ll get a complete story. Would you like to take a look?”</blockquote>
-          </div>
-        </figure>
 
         <section class="next-steps" aria-labelledby="next-steps-title">
           <h3 class="next-steps__title" id="next-steps-title">Next steps</h3>
-          <div class="next-steps__body">
-            <p>Keep the conversation guide handy and practice your recommendation skills with your manager or an experienced bookseller.</p>
-            <ul class="next-steps__resources" aria-label="Companion resources">
-              <li>Bookseller’s Conversation Guide</li>
-              <li>Guided Practice &amp; Coaching Guide</li>
-            </ul>
-          </div>
+          <p class="next-steps__text">Keep the conversation guide handy and practice your recommendation skills with your manager or an experienced bookseller.</p>
+          <ul class="resources" aria-label="Companion resources">
+            <li class="resource">
+              <span class="resource__icon icon" data-icon="guide"></span>
+              <span><strong>Bookseller’s Conversation Guide</strong> On-the-job reference.</span>
+            </li>
+            <li class="resource">
+              <span class="resource__icon icon" data-icon="people"></span>
+              <span><strong>Guided Practice &amp; Coaching Guide</strong> Supported workplace practice.</span>
+            </li>
+          </ul>
         </section>
       </div>
     </section>
@@ -285,10 +274,8 @@
   <nav class="course-nav" aria-label="Course navigation" data-course-nav hidden>
     <div class="container course-nav__inner">
       <button type="button" class="btn btn--secondary" data-action="back"><span class="icon" data-icon="arrow-left"></span>Back</button>
-      <div class="course-nav__forward">
-        <p class="course-nav__hint" id="nav-hint" data-nav-hint></p>
-        <button type="button" class="btn btn--primary" data-nav-next><span data-nav-next-label>Continue</span><span class="icon" data-nav-next-icon data-icon="arrow-right"></span></button>
-      </div>
+      <p class="course-nav__hint" id="nav-hint" data-nav-hint></p>
+      <button type="button" class="btn btn--primary" data-nav-next><span data-nav-next-label>Continue</span><span class="icon" data-nav-next-icon data-icon="arrow-right"></span></button>
     </div>
   </nav>
 
